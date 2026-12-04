@@ -1313,6 +1313,59 @@ body:before{background:color-mix(in srgb,var(--gl-bg) 80%,transparent)!important
   html[data-theme="chalk"]{--gl-bg:rgba(255,255,255,.96)}
 }
 
+
+/* =====================================================================
+   ⚙️ الإعدادات — أقسام قابلة للطي، قسم واحد مفتوح، وصفوف موحّدة زي الآيفون
+   ===================================================================== */
+.set-grp{margin-top:12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--tc) 28%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 12%,transparent),var(--gl-bg) 60%);
+  -webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-shadow);overflow:hidden;transition:border-color .3s}
+.set-grp[open]{border-color:color-mix(in srgb,var(--tc) 55%,transparent)}
+.set-grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 14px;-webkit-tap-highlight-color:transparent}
+.set-grp>summary::-webkit-details-marker{display:none}
+.sg-ic{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+  background:color-mix(in srgb,var(--tc) 20%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);box-shadow:inset 0 1px 0 var(--gl-hi)}
+.sg-t{flex:1;min-width:0;display:grid;gap:2px}
+.sg-t b{font-size:15.5px;font-weight:900;color:var(--white)}
+.sg-t small{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.55}
+.sg-chip{justify-self:start;margin-top:3px;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;color:var(--tc);
+  background:color-mix(in srgb,var(--tc) 12%,transparent);border:1px solid color-mix(in srgb,var(--tc) 30%,transparent);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-chip:empty{display:none}
+.sg-chev{flex:0 0 auto;font-size:22px;font-weight:700;color:var(--tc);transition:transform .35s var(--spring2,ease)}
+.set-grp[open] .sg-chev{transform:rotate(-90deg)}
+.sg-body{padding:2px 14px 16px;border-top:1px solid color-mix(in srgb,var(--tc) 18%,transparent)}
+.set-sub{margin:16px 4px 8px;font-size:11.5px;font-weight:900;letter-spacing:.3px;color:var(--tc)}
+/* قائمة الصفوف: كل الاختيارات في صندوق واحد بفواصل رفيعة */
+.set-list{border-radius:14px;background:var(--gl-bg2);border:1px solid var(--gl-edge);overflow:hidden}
+.set-list>.tgl,.set-list>.opt{margin:0;border:0;border-radius:0;background:none;padding:12px 14px;border-bottom:1px solid var(--line)}
+.set-list>:last-child{border-bottom:0}
+.set-list>.tgl:active{background:color-mix(in srgb,var(--tc) 7%,transparent)}
+.set-grp .tgl input:checked+i{background:color-mix(in srgb,var(--tc) 45%,transparent)}
+.set-grp .tgl input:checked+i:after{background:var(--tc)}
+/* الاختيارات: أزرار متساوية جنب بعض (Segmented) */
+.set-list>.opt .opt-t{display:block;font-size:13.5px;font-weight:900;margin-bottom:9px}
+.set-list>.opt .opt-t small{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+.set-list>.opt .opt-c{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:3px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.set-list>.opt .opt-b{border:0;border-radius:9px;background:none;padding:8px 4px;font-size:12px;text-align:center;color:var(--text2)}
+.set-list>.opt .opt-b.on{background:var(--tc);color:#0B0E14;box-shadow:0 3px 10px color-mix(in srgb,var(--tc) 35%,transparent)}
+.set-note{margin-top:8px;padding:9px 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.8;color:var(--text2);
+  background:color-mix(in srgb,var(--tc) 7%,transparent);border:1px solid color-mix(in srgb,var(--tc) 20%,transparent)}
+.set-note:empty{display:none}
+.set-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.set-acts .btn{margin:0}
+.set-danger{margin-top:18px;padding:4px 12px 12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--t-alert) 50%,transparent);background:color-mix(in srgb,var(--t-alert) 6%,transparent)}
+.set-danger .set-sub{color:var(--t-alert)}
+.set-danger .ed-reset{width:100%;margin:0}
+#settingsCard .th-grid{margin-top:2px}
+#settingsCard #rtBox .tgl{margin-top:6px}
+#featBox{border-radius:14px;background:var(--gl-bg2);border:1px solid var(--gl-edge);overflow:hidden;display:block}
+#featBox>.tgl{margin:0;border:0;border-radius:0;background:none;padding:12px 14px;border-bottom:1px solid var(--line)}
+#featBox>.tgl:last-child{border-bottom:0}
+#featBox>:not(.tgl){padding:10px 14px}
+/* حركة فتح القسم */
+@keyframes sgOpen{from{opacity:0;transform:translate3d(0,-6px,0)}to{opacity:1;transform:none}}
+.set-grp[open] .sg-body{animation:sgOpen .38s var(--ease-out,ease) both}
+
 /* =====================================================================
    ✨ MOTION — حركة سلسة ومرنة (كلها بتتقفل لوحدها لو الموبايل مفعّل "تقليل الحركة")
    ===================================================================== */
@@ -2177,72 +2230,120 @@ body{padding-bottom:calc(var(--navh) + 110px)!important}
  <div id="settingsView" style="display:none">
   <div class="pg-head tone-muted"><span class="pg-ic">⚙️</span><div class="pg-txt"><b>الإعدادات</b><small>الشكل، طريقة التمرين، البرامج، وبياناتك</small></div></div>
   <div id="settingsCard">
-  <section class="plan-sec tone-train">
-    <div class="plan-h">🏋️ أثناء التمرين</div>
-    <div class="opt" data-optbox="order"><span class="opt-t">🔢 ترتيب التمرين <small>(إزاي التطبيق يعرف تمرين النهارده)</small></span><div class="opt-c"></div></div>
-    <div class="lg-n" id="orderNote"></div>
-    <div class="opt" data-optbox="deload"><span class="opt-t">🛌 أسبوع الـ Deload <small>(المجاميع بتبقى النص آخر أسبوع في الدورة للاستشفاء)</small></span><div class="opt-c"></div></div>
-    <div class="lg-n" id="deloadNote"></div>
-    <label class="tgl"><span class="tgl-t"><b>🦴 روتين إحماء المفاصل الذكي (Smart Joint Prep)</b><small>كارت صغير قابل للطي في تبويب النهارده يجهّز مفاصلك في دقيقتين حسب يوم التمرين وسجل الألم النشط</small></span><input type="checkbox" data-feat="jointPrep"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>📅 افتح على تمرين النهارده</b><small>أول ما تفتح التطبيق يروح لليوم اللي عليك</small></span><input type="checkbox" data-set="autoToday"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>📦 صغّر التمارين اللي خلصت</b><small>الكارت يبقى سطر واحد بالأوزان اللي عملتها</small></span><input type="checkbox" data-set="collapseDone"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>⬇️ انزل للتمرين اللي بعده لوحده</b><small>بعد "إتمام التمرين" أو "تخطّي"</small></span><input type="checkbox" data-set="autoNext"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>✔ إتمام التمرين لوحده</b><small>لما تعلّم ✔ على كل المجاميع</small></span><input type="checkbox" data-set="autoDone"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>⏱ التايمر يشتغل لوحده</b><small>أول ما تعلّم ✔ على المجموعة بيبدأ وقت راحة التمرين</small></span><input type="checkbox" data-set="autoTimer"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>📳 اهتزاز نهاية الراحة</b><small>اهتزاز طويل لما الراحة تخلص، ونبضة صغيرة قبلها بـ ٥ ثواني</small></span><input type="checkbox" data-set="vibrate"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>⚡ اهتزاز التبديل في السوبر سِت</b><small>نبضتين قصيرين أول ما تخلص مجموعة التمرين الأول وتروح للتاني</small></span><input type="checkbox" data-set="vibSS"><i></i></label>
-    <div class="lg-n vib-n">📱 الاهتزاز بيشتغل على أندرويد (Chrome). الآيفون مبيسمحش للمواقع إنها تهز الموبايل.</div>
-    <label class="tgl"><span class="tgl-t"><b>🔆 الشاشة متطفيش وقت التمرين</b><small id="wakeNote">بيشتغل وانت في صفحة أيام التمرين بس</small></span><input type="checkbox" data-set="wake"><i></i></label>
-    <div class="opt" data-optbox="inc"><span class="opt-t">⬆️ الزيادة في الوزن المقترح <small>(حسب أوزان الجيم بتاعك)</small></span><div class="opt-c"></div></div>
-  </section>
-  <details class="plan-sec tone-train feat-sec" id="rtSec">
-    <summary class="plan-h">⭕ مؤقت الراحة <span class="plan-hs" id="rtCount"></span><span class="chev">▼</span></summary>
-    <div id="rtBox"></div>
+  <details class="set-grp tone-xp" id="sgLook">
+    <summary><span class="sg-ic">🎨</span><span class="sg-t"><b>الشكل والعرض</b><small>الثيم، حجم الخط، شكل الكروت والفيديو</small></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div class="set-sub">الثيم</div>
+      <div class="th-grid" id="themeGrid"></div>
+      <div class="set-sub">الحجم</div>
+      <div class="set-list">
+        <div class="opt" data-optbox="scale"><span class="opt-t">🔠 حجم الخط والعناصر</span><div class="opt-c"></div></div>
+        <div class="opt" data-optbox="density"><span class="opt-t">📐 حجم الكروت والقوائم</span><div class="opt-c"></div></div>
+      </div>
+      <div class="set-sub">كروت التمارين</div>
+      <div class="set-list">
+        <div class="opt" data-optbox="video"><span class="opt-t">▶️ فيديو التمرين</span><div class="opt-c"></div></div>
+        <label class="tgl"><span class="tgl-t"><b>💡 النصايح في الكروت</b><small>السطر الأصفر اللي فيه نصيحة الأداء</small></span><input type="checkbox" data-set="tips"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>🎯 هدف النهارده</b><small>اقتراح الوزن والعدّات من آخر جلسة</small></span><input type="checkbox" data-set="target"><i></i></label>
+      </div>
+    </div>
   </details>
-  <section class="plan-sec tone-xp">
-    <div class="plan-h">🎨 الشكل</div>
-    <div class="th-grid" id="themeGrid"></div>
-    <div class="opt" data-optbox="scale"><span class="opt-t">🔠 حجم الخط والعناصر</span><div class="opt-c"></div></div>
-    <div class="opt" data-optbox="density"><span class="opt-t">📐 حجم الكروت والقوائم</span><div class="opt-c"></div></div>
-    <div class="opt" data-optbox="video"><span class="opt-t">▶️ فيديو التمرين</span><div class="opt-c"></div></div>
-    <label class="tgl"><span class="tgl-t"><b>💡 النصايح في الكروت</b><small>السطر الأصفر اللي فيه نصيحة الأداء</small></span><input type="checkbox" data-set="tips"><i></i></label>
-    <label class="tgl"><span class="tgl-t"><b>🎯 هدف النهارده</b><small>اقتراح الوزن والعدّات من آخر جلسة</small></span><input type="checkbox" data-set="target"><i></i></label>
-  </section>
-  <section class="plan-sec tone-info">
-    <div class="plan-h">🗂️ البرامج</div>
-    <div id="libBox"></div>
-    <button class="btn lib-open" data-open-lib="settings">📚 مكتبة التمارين — كل التمارين بالفيديو والرأس اللي بتستهدفها</button>
-    <button class="btn lib-open prn" data-print="1">🖨️ اطبع البرنامج كـ PDF</button>
-  </section>
-  <section class="plan-sec tone-info" id="gymSec">
-    <div class="plan-h">🏢 الجيم <span class="plan-hs">الأجهزة اللي عندك</span></div>
-    <div id="gymBox"></div>
-  </section>
-  <section class="plan-sec tone-food" id="customFoodSec">
-    <div class="plan-h">🍎 منتجاتي وأكلاتي المخصصة <span class="plan-hs" id="customFoodCount">لكل 100 جرام / مل</span></div>
-    <div id="customFoodBox"></div>
-  </section>
-  <details class="plan-sec tone-muted feat-sec">
-    <summary class="plan-h">🧩 المميزات <span class="plan-hs" id="featCount">شغّل أو اقفل أي ميزة</span><span class="chev">▼</span></summary>
-    <div id="featBox"></div>
+  <details class="set-grp tone-train" id="sgTrain">
+    <summary><span class="sg-ic">🏋️</span><span class="sg-t"><b>التمرين</b><small>ترتيب الأيام، الـ Deload، وطريقة التسجيل</small></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div class="set-sub">ترتيب الأيام</div>
+      <div class="set-list">
+        <div class="opt" data-optbox="order"><span class="opt-t">🔢 ترتيب التمرين <small>(إزاي التطبيق يعرف تمرين النهارده)</small></span><div class="opt-c"></div></div>
+      </div>
+      <div class="set-note" id="orderNote"></div>
+      <div class="set-sub">الدورة والـ Deload</div>
+      <div class="set-list">
+        <div class="opt" data-optbox="deload"><span class="opt-t">🛌 أسبوع الـ Deload <small>(المجاميع بتبقى النص آخر أسبوع في الدورة للاستشفاء)</small></span><div class="opt-c"></div></div>
+      </div>
+      <div class="set-note" id="deloadNote"></div>
+      <div class="set-sub">زيادة الأوزان</div>
+      <div class="set-list">
+        <div class="opt" data-optbox="inc"><span class="opt-t">⬆️ الزيادة في الوزن المقترح <small>(حسب أوزان الجيم بتاعك)</small></span><div class="opt-c"></div></div>
+      </div>
+      <div class="set-sub">وانت بتتمرن</div>
+      <div class="set-list">
+        <label class="tgl"><span class="tgl-t"><b>📅 افتح على تمرين النهارده</b><small>أول ما تفتح التطبيق يروح لليوم اللي عليك</small></span><input type="checkbox" data-set="autoToday"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>✔ إتمام التمرين لوحده</b><small>لما تعلّم ✔ على كل المجاميع</small></span><input type="checkbox" data-set="autoDone"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>⬇️ انزل للتمرين اللي بعده لوحده</b><small>بعد "إتمام التمرين" أو "تخطّي"</small></span><input type="checkbox" data-set="autoNext"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>📦 صغّر التمارين اللي خلصت</b><small>الكارت يبقى سطر واحد بالأوزان اللي عملتها</small></span><input type="checkbox" data-set="collapseDone"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>🦴 روتين إحماء المفاصل الذكي (Smart Joint Prep)</b><small>كارت صغير قابل للطي في تبويب النهارده يجهّز مفاصلك في دقيقتين حسب يوم التمرين وسجل الألم النشط</small></span><input type="checkbox" data-feat="jointPrep"><i></i></label>
+      </div>
+    </div>
   </details>
-  <section class="plan-sec tone-body">
-    <div class="plan-h">💾 بياناتك</div>
-    <div class="h-backup-b">
+  <details class="set-grp tone-recov" id="rtSec">
+    <summary><span class="sg-ic">⏱️</span><span class="sg-t"><b>الراحة والتنبيهات</b><small>مؤقت الراحة، الاهتزاز، والشاشة</small><span class="sg-chip" id="rtCount"></span></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div class="set-list">
+        <label class="tgl"><span class="tgl-t"><b>⏱ التايمر يشتغل لوحده</b><small>أول ما تعلّم ✔ على المجموعة بيبدأ وقت راحة التمرين</small></span><input type="checkbox" data-set="autoTimer"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>🔆 الشاشة متطفيش وقت التمرين</b><small id="wakeNote">بيشتغل وانت في صفحة أيام التمرين بس</small></span><input type="checkbox" data-set="wake"><i></i></label>
+      </div>
+      <div class="set-sub">شكل مؤقت الراحة</div>
+      <div id="rtBox"></div>
+      <div class="set-sub">الاهتزاز</div>
+      <div class="set-list">
+        <label class="tgl"><span class="tgl-t"><b>📳 اهتزاز نهاية الراحة</b><small>اهتزاز طويل لما الراحة تخلص، ونبضة صغيرة قبلها بـ ٥ ثواني</small></span><input type="checkbox" data-set="vibrate"><i></i></label>
+        <label class="tgl"><span class="tgl-t"><b>⚡ اهتزاز التبديل في السوبر سِت</b><small>نبضتين قصيرين أول ما تخلص مجموعة التمرين الأول وتروح للتاني</small></span><input type="checkbox" data-set="vibSS"><i></i></label>
+      </div>
+      <div class="set-note">📱 الاهتزاز بيشتغل على أندرويد (Chrome) بس — الآيفون مبيسمحش للمواقع تهز الموبايل.</div>
+    </div>
+  </details>
+  <details class="set-grp tone-info" id="sgProg">
+    <summary><span class="sg-ic">🗂️</span><span class="sg-t"><b>البرنامج والجيم</b><small>برامجك، مكتبة التمارين، الطباعة، وأجهزة الجيم</small></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div id="libBox"></div>
+      <div class="set-acts">
+        <button class="btn lib-open" data-open-lib="settings">📚 مكتبة التمارين</button>
+        <button class="btn lib-open prn" data-print="1">🖨️ اطبع البرنامج PDF</button>
+      </div>
+      <div id="gymSec">
+      <div class="set-sub">🏢 الجيم — الأجهزة اللي عندك</div>
+      <div id="gymBox"></div>
+      </div>
+    </div>
+  </details>
+  <details class="set-grp tone-food" id="customFoodSec">
+    <summary><span class="sg-ic">🥗</span><span class="sg-t"><b>الأكل</b><small>أكلاتك ومنتجاتك الخاصة (لكل 100 جرام / مل)</small><span class="sg-chip" id="customFoodCount"></span></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div id="customFoodBox"></div>
+    </div>
+  </details>
+  <details class="set-grp tone-muted" id="sgFeat">
+    <summary><span class="sg-ic">🧩</span><span class="sg-t"><b>المميزات</b><small>شغّل بس اللي بتستخدمه — والباقي يختفي من التطبيق</small><span class="sg-chip" id="featCount"></span></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div id="featBox"></div>
+    </div>
+  </details>
+  <details class="set-grp tone-body" id="sgData">
+    <summary><span class="sg-ic">💾</span><span class="sg-t"><b>بياناتك</b><small>نسخة احتياطية، تصدير Excel، ومسح البيانات</small></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div class="set-note">🔒 بياناتك محفوظة على الموبايل ده بس. صدّر نسخة كل فترة عشان لو غيّرت الموبايل أو اتمسح المتصفح.</div>
+      <div class="set-sub">النسخة الاحتياطية</div>
+      <div class="h-backup-b">
       <button class="btn" id="btnExport">⬇️ تصدير البيانات</button>
       <button class="btn" id="btnImport">⬆️ استيراد نسخة</button>
     </div>
-    <div class="h-backup-n">البيانات محفوظة في المتصفح بس — صدّرها كل فترة عشان لو مسحت بيانات المتصفح أو غيّرت الموبايل متضيعش. النسخة فيها كل حاجة: السجل والبرامج والمقاسات والوزن والإعدادات.</div>
+    <div class="h-backup-n" hidden>البيانات محفوظة في المتصفح بس — صدّرها كل فترة عشان لو مسحت بيانات المتصفح أو غيّرت الموبايل متضيعش. النسخة فيها كل حاجة: السجل والبرامج والمقاسات والوزن والإعدادات.</div>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
     <div class="csv-t">📊 تصدير Excel <small>(CSV بيفتح في Excel وGoogle Sheets)</small></div>
     <div class="csv-b"><button class="btn" data-csv="ex">🏋️ التمارين</button><button class="btn" data-csv="sess">📅 الجلسات</button>
       <button class="btn" data-csv="body">⚖️ الوزن والمقاسات</button><button class="btn" data-csv="food">🔥 الأكل والنشاط</button></div>
-    <button class="btn ed-reset" data-wipe="1">🗑 امسح كل البيانات وابدأ من الأول</button>
-  </section>
-  <section class="plan-sec tone-muted">
-    <div class="plan-h">📲 التطبيق</div>
-    <div class="inst" id="installBox"></div>
-  </section>
+      <div class="set-danger">
+      <div class="set-sub">⚠️ منطقة الخطر</div>
+        <button class="btn ed-reset" data-wipe="1">🗑 امسح كل البيانات وابدأ من الأول</button>
+      </div>
+    </div>
+  </details>
+  <details class="set-grp tone-muted" id="sgApp">
+    <summary><span class="sg-ic">📲</span><span class="sg-t"><b>التطبيق</b><small>ثبّته على الشاشة الرئيسية</small></span><span class="sg-chev">‹</span></summary>
+    <div class="sg-body">
+      <div class="inst" id="installBox"></div>
+    </div>
+  </details>
   </div>
  </div>
 
@@ -5363,13 +5464,13 @@ function renderNutrition(){
 function renderRtSet(){
   var r=state.settings.rt,on=RT_TG.filter(function(t){return r[t.k]!==false;}).length;
   document.getElementById("rtCount").textContent=(r.style==="bubble"?"فقاعة":"شريط")+" • "+on+" من "+RT_TG.length+" شغالين";
-  document.getElementById("rtBox").innerHTML=
+  document.getElementById("rtBox").innerHTML='<div class="set-list">'+
     ["style","size","shape"].map(function(k){var lbl={style:"الشكل",size:"المقاس",shape:"الدايرة"}[k];
       return '<div class="opt"><span class="opt-t">'+lbl+'</span><div class="opt-c">'+RT_OPTS[k].map(function(o){
-        return '<button class="opt-b'+(r[k]===o.v?" on":"")+'" data-rtopt="'+k+'" data-val="'+o.v+'">'+o.n+'</button>';}).join("")+'</div></div>';}).join("")+
-    RT_TG.map(function(t){return '<label class="tgl'+(r.style!=="bubble"&&t.k!=="smart"?" off":"")+'"><span class="tgl-t"><b>'+t.n+'</b>'+(t.d?'<small>'+t.d+'</small>':'')+'</span><input type="checkbox" data-rtset="'+t.k+'"'+(r[t.k]!==false?" checked":"")+'><i></i></label>';}).join("")+
+        return '<button class="opt-b'+(r[k]===o.v?" on":"")+'" data-rtopt="'+k+'" data-val="'+o.v+'">'+o.n+'</button>';}).join("")+'</div></div>';}).join("")+'</div><div class="set-sub">مميزات الفقاعة</div><div class="set-list">'+
+    RT_TG.map(function(t){return '<label class="tgl'+(r.style!=="bubble"&&t.k!=="smart"?" off":"")+'"><span class="tgl-t"><b>'+t.n+'</b>'+(t.d?'<small>'+t.d+'</small>':'')+'</span><input type="checkbox" data-rtset="'+t.k+'"'+(r[t.k]!==false?" checked":"")+'><i></i></label>';}).join("")+'</div>'+
     '<div class="rt-acts"><button class="btn" data-rttest="1">▶ جرّب المؤقت (١٥ ثانية)</button><button class="btn" data-rtpos="1">↺ رجّع مكان الفقاعة</button></div>'+
-    '<div class="lg-n">الإعدادات اللي باهتة بتشتغل مع الفقاعة بس.</div>';
+    '<div class="set-note">💡 الإعدادات الباهتة بتشتغل مع الفقاعة بس.</div>';
 }
 function renderFeats(){
   var on=FEATS.filter(function(f){return feat(f.k);}).length;
@@ -6800,7 +6901,7 @@ function renderSmartMacrosCard(plan){
     /* سجل وجبات اليوم المحفوظة */
     '<div class="sm-sec">'+
       '<div class="sm-sec-h"><span>③ 📋 اللي أكلته النهارده (<span class="en">'+rec.meals.length+'</span>)</span>'+
-        '<button type="button" class="sm-chip" data-nav="settings">🍎 إدارة منتجاتي المخصصة في الإعدادات</button>'+
+        '<button type="button" class="sm-chip" data-setgo="customFoodSec">🍎 إدارة أكلاتي الخاصة</button>'+
       '</div>'+
       (rec.meals.length
         ?'<div class="sm-meals-log">'+
@@ -7383,6 +7484,18 @@ document.getElementById("mdBg").addEventListener("click",function(e){
   setTimeout(function(){var c=document.getElementById(id);if(c&&c.classList.contains("done")){c.classList.add("just-done");setTimeout(function(){c.classList.remove("just-done");},950);}},40);
 },true);
 document.getElementById("xpStrip").classList.add("xp-in");
+
+/* ====================== الإعدادات: قسم واحد مفتوح في المرة ====================== */
+document.getElementById("settingsCard").addEventListener("toggle",function(e){
+  var d=e.target;if(!d.classList||!d.classList.contains("set-grp")||!d.open)return;
+  Array.prototype.forEach.call(document.querySelectorAll("#settingsCard .set-grp[open]"),function(x){if(x!==d)x.open=false;});
+  setTimeout(function(){var r=d.getBoundingClientRect();if(r.top<60||r.top>window.innerHeight*0.5)window.scrollBy({top:r.top-70,behavior:"smooth"});},60);
+},true);
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-setgo]");if(!b)return;
+  var id=b.dataset.setgo;state.view="settings";save();render();
+  var d=document.getElementById(id);if(d){d.open=true;setTimeout(function(){d.scrollIntoView({behavior:"smooth",block:"start"});},80);}
+});
 
 /* ====================== INIT ====================== */
 applyTheme(state.settings.theme);
