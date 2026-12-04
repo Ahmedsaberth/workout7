@@ -1922,6 +1922,14 @@ body{padding-bottom:calc(var(--navh) + 110px)!important}
 .sm-fold[open] .sm-fold-h{margin-bottom:8px}
 #foodView .sm-card{border-top:3px solid var(--t-food)}
 #foodView .sm-sec-h>span{color:var(--t-food);font-weight:900}
+.cb .cb-r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px;font-weight:700;color:var(--text2)}
+.cb .cb-r b{color:var(--white);white-space:nowrap}
+.cb .cb-sep{height:8px}
+.cb-w{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:800;line-height:1.7;color:var(--amb);background:rgba(var(--amb-rgb),.08);border:1px solid rgba(var(--amb-rgb),.35)}
+.w-adj{display:block;width:100%;margin-top:10px}
+.w-adj-n{display:block;margin-top:8px;font-size:12px;font-weight:800;color:var(--text2)}
+.w-adj-r{margin-inline-start:6px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--white);font-family:inherit;font-weight:800;cursor:pointer}
+.fs-over{color:var(--amb)}
 /* ---- الإعدادات: كل قسم بلونه ---- */
 #settingsView .plan-sec[class*="tone-"] .plan-h .plan-hs{color:var(--muted)}
 #settingsView .tgl input:checked+i,#settingsView .tgl input:checked~i{background:var(--t-food)}
@@ -5148,15 +5156,74 @@ function protRatioOf(){
   return (state.wgoal&&state.wgoal.mode==="cut")?2.2:2.0;
 }
 function avgSteps(days){var lim=isoOf(new Date(Date.now()-days*86400000)),xs=state.act.filter(function(a){return a.date>=lim&&a.steps;});return xs.length?xs.reduce(function(a,c){return a+c.steps;},0)/xs.length:null;}
+/* الوزن اللي بتتحسب عليه الماكروز: متوسط آخر ٧ أيام (مش آخر رقم لوحده — الوزن اليومي بيتذبذب ١–٢ كجم من المية والأكل) */
+function trendWeight(){
+  var ser=wSeries();if(!ser.length)return {w:85,real:false,n:0};
+  var last=ser[ser.length-1],lim=isoOf(new Date(parseISO(last.date).getTime()-6*86400000));
+  var xs=ser.filter(function(x){return x.date>=lim;});
+  return {w:Math.round(xs.reduce(function(a,c){return a+c.w;},0)/xs.length*10)/10,real:true,n:xs.length,last:last.w};
+}
+/* سرعة الهدف (٪ من وزنك في الأسبوع) — نفس النطاقات اللي صفحة الوزن بتحكم بيها (WMODES) */
+var GOAL_RATE={bulk:0.35,cut:-0.6,keep:0,maint:0};
+/* ١ كجم وزن ≈ ٧٧٠٠ سعر — فالفرق اليومي = (كجم في الأسبوع × ٧٧٠٠) ÷ ٧ */
+function goalOffset(mode,w,tdee){
+  var r=GOAL_RATE[mode]||0,kgWk=w*r/100,off=Math.round(kgWk*7700/7/10)*10;
+  if(mode==="cut")off=Math.max(off,-Math.round(tdee*0.25/10)*10); /* العجز ما يعديش ٢٥٪ من احتياجك عشان العضل */
+  return off;
+}
 function tdeeInfo(){
-  var today=todayISO(),lim=isoOf(new Date(Date.now()-21*86400000)),fd=state.food.filter(function(f){return f.date>=lim&&f.date<today&&f.kcal>0;});
-  var ser=wSeries(),w=ser.length?ser[ser.length-1].w:85,rate=weeklyRate(ser),bio=state.bio,age=bio.age||25,ht=bio.height||180;
+  var today=todayISO(),lim=isoOf(new Date(Date.now()-21*86400000));
+  var tw=trendWeight(),w=tw.w,ser=wSeries(),bio=state.bio,age=bio.age||25,ht=bio.height||180;
   var st=avgSteps(7),af=st===null?1.55:st<5000?1.45:st<8000?1.55:st<11000?1.65:1.75;
-  var est=Math.round((10*w+6.25*ht-5*age+5)*af/10)*10,res={w:w,est:est,days:fd.length,adaptive:null};
-  if(fd.length>=10&&rate!==null){var av=fd.reduce(function(a,c){return a+c.kcal;},0)/fd.length;res.adaptive=Math.round((av-rate/7*7700)/10)*10;res.avg=Math.round(av);}
+  /* Mifflin-St Jeor (رجالة): BMR = 10×الوزن + 6.25×الطول − 5×السن + 5 — مضروب في معامل النشاط */
+  var est=Math.round((10*w+6.25*ht-5*age+5)*af/10)*10;
+  /* أيام الأكل اللي تنفع للحساب: أقل من ٥٠٪ من التقدير = غالباً يوم متسجلش كامل، فبنتجاهله */
+  var all=state.food.filter(function(f){return f.date>=lim&&f.date<today&&f.kcal>0;});
+  var fd=all.filter(function(f){return f.kcal>=est*0.5;});
+  var res={w:w,wReal:tw.real,est:est,days:fd.length,skipped:all.length-fd.length,adaptive:null,af:af,steps:st,bioMissing:!bio.age||!bio.height};
+  var rate=weeklyRate(ser,21); /* نفس الفترة بتاعة الأكل (٢١ يوم) */
+  if(fd.length>=10&&rate!==null){
+    var av=fd.reduce(function(a,c){return a+c.kcal;},0)/fd.length;
+    var raw=av-rate*7700/7; /* احتياجك الحقيقي = متوسط أكلك − (تغيّر وزنك اليومي × ٧٧٠٠) */
+    res.rawAdaptive=Math.round(raw);
+    res.adaptive=Math.round(Math.min(est*1.3,Math.max(est*0.7,raw))/10)*10; /* حد أمان ±٣٠٪ لو التسجيل فيه غلطة */
+    res.clamped=res.adaptive!==Math.round(raw/10)*10;res.avg=Math.round(av);res.rate=rate;
+  }
   var base=res.adaptive||est,mode=state.wgoal.mode;
-  res.target=base+(mode==="bulk"?300:mode==="cut"?-500:0);res.protein=Math.round(w*protRatioOf());res.protRatio=protRatioOf();res.age=!!bio.age;
+  res.base=base;res.offset=goalOffset(mode,w,base);
+  /* تعديل يدوي من صفحة الوزن (لو السرعة مش مظبوطة ولسه مفيش بيانات أكل كفاية) — بيتلغي لوحده لما الحساب الحقيقي يشتغل */
+  res.adj=res.adaptive?0:(num(state.wgoal.adj)||0);
+  res.target=base+res.offset+res.adj;
+  res.protein=Math.round(w*protRatioOf());res.protRatio=protRatioOf();res.age=!!bio.age;
   return res;
+}
+/* "إزاي اتحسب الرقم ده؟" — كل خطوة بالأرقام */
+function calcBreakdownHTML(T){
+  var tg=calcSmartMacroTargets(),mode=WMODES[state.wgoal.mode]||WMODES.bulk,r=GOAL_RATE[state.wgoal.mode]||0;
+  function row(a,b){return '<div class="cb-r"><span>'+a+'</span><b class="en">'+b+'</b></div>';}
+  var h='<details class="sm-fold cb"><summary class="sm-fold-h">🧮 إزاي اتحسبت أرقامك؟</summary>';
+  h+=row('⚖️ وزنك (متوسط آخر '+(T.wReal?trendWeight().n+' تسجيلات':'— لسه مسجلتش وزن، بنستخدم 85')+')',kg(T.w)+' kg');
+  if(T.adaptive){
+    h+=row('🍽️ متوسط أكلك ('+T.days+' يوم كامل)',T.avg);
+    h+=row('📉 تغيّر وزنك في الأسبوع',(T.rate>0?"+":"")+kg(Math.round(T.rate*100)/100)+' kg');
+    h+=row('🔥 احتياجك الحقيقي = الأكل − (التغيّر × 7700 ÷ 7)',T.adaptive+(T.clamped?' ⚠️':''));
+    if(T.clamped)h+='<div class="cb-w">⚠️ الحساب طلع '+T.rawAdaptive+' — بعيد جداً عن التقدير، فوقفناه عند حد الأمان. اتأكد إنك بتسجل كل أكلك.</div>';
+  }else{
+    h+=row('🧬 الحرق الأساسي (Mifflin): 10×الوزن + 6.25×الطول − 5×السن + 5',Math.round(10*T.w+6.25*(state.bio.height||180)-5*(state.bio.age||25)+5));
+    h+=row('🚶 معامل النشاط'+(T.steps===null?' (مفيش خطوات متسجلة)':' (متوسط '+Math.round(T.steps)+' خطوة)'),'× '+T.af);
+    h+=row('🔥 احتياجك التقديري',T.est);
+  }
+  h+=row('🎯 '+mode.n+' ('+(r>0?"+":"")+r+'% من وزنك في الأسبوع)',(T.offset>0?"+":"")+T.offset);
+  if(T.adj)h+=row('✋ تعديلك اليدوي',(T.adj>0?"+":"")+T.adj);
+  h+=row('= هدفك اليومي (متوسط الأسبوع)',T.target);
+  h+=row('🏋️/😴 النهارده بعد تدوير الكارب',tg.targetKcal);
+  h+='<div class="cb-sep"></div>';
+  h+=row('🥩 بروتين: '+tg.protRatio+' جم × '+kg(T.w),tg.targetP+' جم = '+tg.targetP*4+' سعرة');
+  h+=row('🥑 دهون',tg.targetF+' جم = '+tg.targetF*9+' سعرة');
+  h+=row('🍚 كارب = الباقي ÷ 4',tg.targetC+' جم = '+tg.targetC*4+' سعرة');
+  if(T.bioMissing)h+='<div class="cb-w">⚠️ سنك أو طولك مش متسجلين — بنستخدم 25 سنة و180 سم. اكتبهم تحت في "بياناتك" عشان الرقم يبقى مظبوط.</div>';
+  if(T.skipped)h+='<div class="cb-w">ℹ️ اتجاهلنا '+T.skipped+' يوم أكلهم أقل من نص احتياجك (غالباً متسجلوش كامل).</div>';
+  return h+'</details>';
 }
 function renderNutrition(){
   var nut=document.getElementById("nutSec"),act=document.getElementById("actSec");
@@ -5177,6 +5244,7 @@ function renderNutrition(){
       '<div class="m-card"><div class="m-l">🥩 بروتين</div><div class="m-v en">'+T.protein+'<small> جم</small></div><div class="m-d neu">'+T.protRatio+' جم لكل كيلو</div></div>'+
       '<div class="m-card"><div class="m-l">📅 أيام متسجلة</div><div class="m-v en">'+T.days+'<small>/21</small></div><div class="m-d '+(T.days>=10?"good":"neu")+'">'+(T.days>=10?"كفاية للحساب الدقيق":"محتاج "+(10-T.days)+" أيام كمان")+'</div></div>'+
     '</div>'+
+    calcBreakdownHTML(T)+
     '<div class="lg-n">'+(T.adaptive?'احتياجك = متوسط أكلك (<span class="en">'+T.avg+'</span>) معدّل بتغيّر وزنك في آخر ٣ أسابيع. ده أدق من أي معادلة لأنه من جسمك انت.'
       :'لحد ما تسجل ١٠ أيام أكل مع وزنك، الرقم تقدير بمعادلة Mifflin ونشاطك. بعدها بيتحسب من أكلك ووزنك الحقيقي.')+'</div>'+
     '<details class="nt-bio"><summary>⚙️ بياناتك للتقدير المبدئي'+(T.age?"":" — اكتب سنك")+'</summary><div class="w-form">'+
@@ -5710,8 +5778,8 @@ function avgBetween(ser,fromIso,toIso){
   var a=ser.filter(function(x){return x.date>=fromIso&&x.date<=toIso;});
   return a.length?a.reduce(function(t,x){return t+x.w;},0)/a.length:null;
 }
-function weeklyRate(ser){ /* ميل خط الاتجاه آخر ٢٨ يوم (كجم/أسبوع) */
-  var lim=isoOf(new Date(Date.now()-28*86400000)),pts=ser.filter(function(x){return x.date>=lim;});
+function weeklyRate(ser,days){ /* ميل خط الاتجاه آخر ٢٨ يوم (أو days) — كجم/أسبوع */
+  var lim=isoOf(new Date(Date.now()-(days||28)*86400000)),pts=ser.filter(function(x){return x.date>=lim;});
   if(pts.length<3)return null;
   var t0=parseISO(pts[0].date),xs=pts.map(function(p){return daysBetween(t0,parseISO(p.date));}),ys=pts.map(function(p){return p.w;});
   if(xs[xs.length-1]<6)return null;
@@ -5724,6 +5792,17 @@ function renderWeightHint(){
   if(!ser.length){el.textContent="سجّل وزنك وشوف اتجاهه الأسبوعي";return;}
   var r=weeklyRate(ser),last=ser[ser.length-1];
   el.textContent="آخر وزن "+kg(last.w)+" kg"+(r!==null?" • "+sgn(r)+" kg في الأسبوع":"");
+}
+/* زرار التعديل: لما سرعة الوزن تطلع برا النطاق، بضغطة الهدف اليومي يتعدل فعلاً (مش نصيحة وبس) */
+function adjHTML(cls,pct,g){
+  var T=tdeeInfo(),cur=num(g.adj)||0,h="";
+  if(T.adaptive)return '<span class="w-adj-n">🧠 هدف السعرات بيتظبط لوحده دلوقتي من أكلك ووزنك الحقيقي.</span>';
+  if(cls==="bad"&&pct!==null){
+    var M=WMODES[g.mode]||WMODES.bulk,dir=pct>M.hi?-150:150;
+    h+='<button class="btn w-adj" data-wadj="'+dir+'">'+(dir<0?"➖ قلل ١٥٠ سعرة من هدفي اليومي":"➕ زوّد ١٥٠ سعرة على هدفي اليومي")+'</button>';
+  }
+  if(cur)h+='<span class="w-adj-n">التعديل الحالي: <b class="en">'+(cur>0?"+":"")+cur+'</b> سعرة <button class="w-adj-r" data-wadj="0">↺ إلغاء</button></span>';
+  return h;
 }
 function renderWeight(){
   var dEl=document.getElementById("wDate");if(!dEl.value)dEl.value=todayISO();
@@ -5762,7 +5841,7 @@ function renderWeight(){
     '<div class="m-card"><div class="m-l">📈 في الأسبوع</div><div class="m-v en">'+(r!==null?sgn(r):"—")+'<small> kg</small></div><div class="m-d '+cls+'">'+(pct!==null?'<span class="en">'+sgn(pct)+'%</span> من وزنك':"آخر ٤ أسابيع")+'</div></div>'+
     '<div class="m-card"><div class="m-l">🏁 من أول تسجيل</div><div class="m-v en">'+sgn(last.w-ser[0].w)+'<small> kg</small></div><div class="m-d neu">من '+fmtDate(ser[0].date)+'</div></div>'+
   '</div>'+
-  '<div class="w-status '+cls+'"><b>هدفك: '+M.n+'</b><span>'+stt+'</span>'+(eta?'<span>'+eta+'</span>':'')+'</div>';
+  '<div class="w-status '+cls+'"><b>هدفك: '+M.n+'</b><span>'+stt+'</span>'+(eta?'<span>'+eta+'</span>':'')+adjHTML(cls,pct,g)+'</div>';
   document.getElementById("wSummary").innerHTML=html;
   var pts=ser.map(function(x,ix){
     var from=isoOf(new Date(parseISO(x.date).getTime()-6*86400000)),avg=avgBetween(ser.slice(0,ix+1),from,x.date);
@@ -5792,6 +5871,9 @@ document.getElementById("wGoalSave").addEventListener("click",function(){
   state.wgoal.target=t>20?t:0;save();renderWeight();toast(state.wgoal.target?"🎯 الهدف "+kg(state.wgoal.target)+" kg":"اتشال الوزن المستهدف");
 });
 document.getElementById("weightView").addEventListener("click",function(e){
+  var aj=e.target.closest("button[data-wadj]");
+  if(aj){var dv=+aj.dataset.wadj;state.wgoal.adj=dv===0?0:Math.max(-600,Math.min(600,(num(state.wgoal.adj)||0)+dv));save();renderWeight();
+    toast(dv===0?"↺ اتلغى التعديل":"✔ هدفك اليومي بقى "+tdeeInfo().target+" سعرة");return;}
   var m=e.target.closest("button[data-wmode]");
   if(m){state.wgoal.mode=m.dataset.wmode;save();renderWeight();return;}
   var dl=e.target.closest("button[data-wdel]");
@@ -6156,7 +6238,8 @@ var BASE_FOODS=[
   {id:"f_chicken",name:"صدور دجاج مطبوخة",cat:"protein",p:30,c:0,f:3.5,unit:"جم",serv:150},
   {id:"f_beef",name:"لحم بقري صافي",cat:"protein",p:26,c:0,f:8,unit:"جم",serv:150},
   {id:"f_minced",name:"لحمة مفرومة مطبوخة",cat:"protein",p:24,c:0,f:15,unit:"جم",serv:150},
-  {id:"f_tuna",name:"تونة معلبة مصفاة",cat:"protein",p:26,c:0,f:2,unit:"جم",serv:120},
+  {id:"f_tuna",name:"تونة مية مصفاة",cat:"protein",p:26,c:0,f:2,unit:"جم",serv:120},
+  {id:"f_tuna_oil",name:"تونة زيت مصفاة",cat:"protein",p:29,c:0,f:8,unit:"جم",serv:120},
   {id:"f_eggs",name:"بيض مسلوق",cat:"protein",p:13,c:1,f:11,unit:"جم",serv:150},
   {id:"f_cottage",name:"جبنة قريش",cat:"protein",p:11,c:3,f:4,unit:"جم",serv:100},
   {id:"f_mozz",name:"جبنة موتزاريلا",cat:"protein",p:22,c:2,f:22,unit:"جم",serv:50},
@@ -6170,7 +6253,7 @@ var BASE_FOODS=[
   {id:"f_baladi",name:"خبز بلدي مصري",cat:"carb",p:8,c:50,f:1.5,unit:"جم",serv:100},
   {id:"f_fino",name:"عيش فينو",cat:"carb",p:9,c:55,f:3,unit:"جم",serv:60},
   {id:"f_juhayna",name:"عصير جهينة",cat:"snack",p:0,c:13,f:0,unit:"مل",serv:235},
-  {id:"f_oliveoil",name:"زيت زيتون",cat:"fat",p:0,c:0,f:100,unit:"مل",serv:10}
+  {id:"f_oliveoil",name:"زيت زيتون",cat:"fat",p:0,c:0,f:91,unit:"مل",serv:10} /* ١ مل زيت ≈ ٠.٩١ جم */
 ];
 
 var FOOD_CATS=[
@@ -6185,11 +6268,11 @@ var CAT_LABELS={protein:"🥩 بروتين",carb:"🍚 كارب",fat:"🥑 ده�
 
 var DEFAULT_PRESETS=[
   {id:"pr_chicken",label:"🍗 150جم صدور دجاج",foodId:"f_chicken",grams:150},
-  {id:"pr_tuna",label:"🐟 علبة تونة",foodId:"f_tuna",grams:120},
+  {id:"pr_tuna",label:"🐟 علبة تونة مية",foodId:"f_tuna",grams:120},
   {id:"pr_eggs",label:"🥚 3 بيضات",foodId:"f_eggs",grams:150},
   {id:"pr_cottage",label:"🧀 100جم قريش",foodId:"f_cottage",grams:100},
   {id:"pr_fino",label:"🥖 رغيف فينو",foodId:"f_fino",grams:60},
-  {id:"pr_olive",label:"🫒 ملعقة زيت زيتون 10مل",foodId:"f_oliveoil",grams:10},
+  {id:"pr_olive",label:"🫒 معلقة زيت زيتون 10مل",foodId:"f_oliveoil",grams:10},
   {id:"pr_juhayna",label:"🧃 علبة عصير جهينة 235مل",foodId:"f_juhayna",grams:235},
   {id:"pr_whey",label:"🥤 سكوب واي",foodId:"f_whey",grams:30}
 ];
@@ -6242,7 +6325,7 @@ function calcFoodGrams(food,grams){
 
 function calcSmartMacroTargets(planOpt){
   var T=tdeeInfo();
-  var ser=wSeries(),w=ser.length?ser[ser.length-1].w:85;
+  var w=T.w; /* متوسط ٧ أيام — نفس الرقم في كل الحسابات */
   var mode=(state.wgoal&&state.wgoal.mode)||"bulk";
   var isCut=(mode==="cut");
   var isMaint=(mode==="keep"||mode==="maint");
@@ -6262,7 +6345,9 @@ function calcSmartMacroTargets(planOpt){
   var targetF=fatMode==="pct"?fatByPct:fatByBw;
 
   var remKcalForCarbs=baseKcal-(targetP*4+targetF*9);
-  var baseCarbs=Math.max(40,Math.round(remKcalForCarbs/4));
+  /* لو السعرات قليلة (تنشيف قوي) والكارب هيقل عن ١٠٠ جم: نقلل الدهون لحد أدنى ٠.٦ جم/كجم بدل ما نعدي هدف السعرات */
+  if(remKcalForCarbs<400){var fatMin=Math.round(w*0.6);targetF=Math.max(fatMin,Math.round(targetF-(400-remKcalForCarbs)/9));remKcalForCarbs=baseKcal-(targetP*4+targetF*9);}
+  var baseCarbs=Math.max(0,Math.round(remKcalForCarbs/4));
   var carbCycling=prefs.carbCycling!==false;
   var targetC=baseCarbs;
   var carbFactorTxt="ثابت";
@@ -6299,7 +6384,8 @@ function calcSmartMacroTargets(planOpt){
     targetC:targetC,
     targetF:targetF,
     targetKcal:targetKcal,
-    baseKcal:baseKcal
+    baseKcal:baseKcal,
+    T:T
   };
 }
 
@@ -6347,14 +6433,21 @@ function recalcDayMacros(dateOpt){
   return rec;
 }
 
+/* سعرات النهارده كلها = الوجبات المسجلة بالماكروز + أي سعرات اتكتبت يدوي */
+function eatenKcal(dt){var f=state.food.filter(function(x){return x.date===(dt||todayISO());})[0];return Math.round(num(getTodayMacroRecord(dt||todayISO()).kcal)+num(f&&f.extra));}
 function smartMacroCoachHTML(tg,rec,plan){
-  var remP=r1(tg.targetP-rec.p),remC=r1(tg.targetC-rec.c),remF=r1(tg.targetF-rec.f),remK=Math.round(tg.targetKcal-rec.kcal);
+  var remP=r1(tg.targetP-rec.p),remC=r1(tg.targetC-rec.c),remF=r1(tg.targetF-rec.f),remK=Math.round(tg.targetKcal-eatenKcal());
   var tips=[],preWarn="";
   var trainNotDone=tg.isTrainDay&&!plan.doneToday&&(plan.t==null||dayPct(plan.t)<100);
   if(trainNotDone&&rec.c<tg.targetC*0.35){
     preWarn='<div class="sm-coach-warn">⚡ <b>تنبيه قبل التمرين (البامب والأداء):</b> الكارب المسجل لحد دلوقتي (<span class="en">'+rec.c+'g</span>) أقل من ٣٥٪ من هدفك! الكارب قبل التمرين أساسي لامتلاء الجليكوجين والبامب في الذراعين — خد وجبة كارب سريعة قبل الجيم مثل <b>٢٠٠ جم أرز مطبوخ</b> أو <b>٦٠ جم شوفان</b> أو <b>رغيف فينو + علبة عصير جهينة</b>.</div>';
   }
-  if(remP<=10&&remC<=20&&remF<=10){
+  var tolK=Math.max(100,tg.targetKcal*0.05);
+  if(remK< -tolK){
+    tips.push(tg.mode==="cut"
+      ?'⚠️ <b>عديت هدف السعرات بـ <span class="en">'+Math.abs(remK)+'</span> سعرة.</b> في التنشيف ده بيقلل العجز بتاع النهارده — مش مشكلة لو يوم، بس متكررهاش. خلي باقي اليوم بروتين صافي وخضار بس.'
+      :'⚠️ <b>عديت هدف السعرات بـ <span class="en">'+Math.abs(remK)+'</span> سعرة.</b> زيادة كبيرة كل يوم في التضخيم = دهون أكتر مش عضل أكتر. خليك قريب من الهدف.');
+  }else if(remP<=10&&remC<=20&&remF<=10){
     tips.push('🎉 <b>عاش يا وحش!</b> قفّلت احتياجك اليومي من البروتين والكارب والدهون بامتياز — استشفاء وبناء عضلي في أحسن صورة.');
   }else if(remP>20&&remC>30){
     var chkG=Math.min(250,Math.max(100,Math.round(remP/0.30/10)*10));
@@ -6391,10 +6484,12 @@ function macroBarRowHTML(cls,icon,title,eaten,target,unit,extraBadge){
   var statusHtml="";
   if(rem>0){
     statusHtml='<span class="rem">باقي لك <b class="en">'+rem+'</b> '+unit+'</span>';
-  }else if(Math.abs(rem)<=5){
+  }else if(Math.abs(rem)<=Math.max(5,target*0.05)){
     statusHtml='<span class="done">✔ وصلت لهدف اليوم!</span>';
+  }else if(cls==="p"){
+    statusHtml='<span class="done">✔ عديت الهدف (+<b class="en">'+r1(Math.abs(rem))+'</b> '+unit+') — مفيش مشكلة في البروتين</span>';
   }else{
-    statusHtml='<span class="over">✔ الهدف اكتمل (+<b class="en">'+r1(Math.abs(rem))+'</b> '+unit+')</span>';
+    statusHtml='<span class="over">⚠️ زيادة <b class="en">'+r1(Math.abs(rem))+'</b> '+unit+' عن هدفك</span>';
   }
   return '<div class="sm-bar-card">'+
     '<div class="sm-bar-top">'+
@@ -6432,10 +6527,10 @@ function foodSummaryHTML(plan){
     var pc=t>0?Math.min(100,Math.round(v/t*100)):0,left=Math.round(t-v);
     return '<div class="fs-row fs-'+cls+'"><span class="fs-n">'+ic+' '+n+'</span><span class="fs-bar"><b style="width:'+pc+'%"></b></span>'+
       '<span class="fs-v"><b class="en">'+Math.round(v)+'</b> من <span class="en">'+Math.round(t)+'</span> '+u+'</span>'+
-      '<span class="fs-l">'+(left>0?'باقي <b class="en">'+left+'</b>':'✔ كفاية')+'</span></div>';
+      '<span class="fs-l">'+(left>0?'باقي <b class="en">'+left+'</b>':(cls!=="p"&&-left>Math.max(5,t*0.05)?'<span class="fs-over">⚠️ زيادة <b class="en">'+(-left)+'</b></span>':'✔ كفاية'))+'</span></div>';
   }
   return '<section class="hm-card tone-food"><div class="hm-t">🥗 أكل النهارده <span class="hm-ts">'+(tg.isTrainDay?"🏋️ يوم تمرين":"😴 يوم راحة")+' • 🎯 '+tg.modeAr+'</span></div>'+
-    row("k","🔥","سعرات",rec.kcal,tg.targetKcal,"")+row("p","🥩","بروتين",rec.p,tg.targetP,"جم")+
+    row("k","🔥","سعرات",eatenKcal(),tg.targetKcal,"")+row("p","🥩","بروتين",rec.p,tg.targetP,"جم")+
     row("c","🍚","كارب",rec.c,tg.targetC,"جم")+row("f","🥑","دهون",rec.f,tg.targetF,"جم")+
     '<button class="btn hm-go btn-food" data-nav="food">🍽️ سجّل وجبة</button></section>';
 }
@@ -6495,7 +6590,7 @@ function renderSmartMacrosCard(plan){
       macroBarRowHTML("p","🥩","بروتين",rec.p,tg.targetP,"جم",protBadge)+
       macroBarRowHTML("c","🍚","كارب",rec.c,tg.targetC,"جم",carbBadge)+
       macroBarRowHTML("f","🥑","دهون",rec.f,tg.targetF,"جم",fatBadge)+
-      macroBarRowHTML("k","🔥","سعرات",rec.kcal,tg.targetKcal,"سعرة",'<span class="sm-badge en">P×4 + C×4 + F×9</span>')+
+      macroBarRowHTML("k","🔥","سعرات",eatenKcal(),tg.targetKcal,"سعرة",'<span class="sm-badge en">P×4 + C×4 + F×9</span>')+
     '</div>'+
 
     /* الأزرار السريعة (One-Tap Presets) + الإدخال المباشر */
