@@ -2181,6 +2181,8 @@ body{padding-bottom:calc(var(--navh) + 110px)!important}
     <div class="plan-h">🏋️ أثناء التمرين</div>
     <div class="opt" data-optbox="order"><span class="opt-t">🔢 ترتيب التمرين <small>(إزاي التطبيق يعرف تمرين النهارده)</small></span><div class="opt-c"></div></div>
     <div class="lg-n" id="orderNote"></div>
+    <div class="opt" data-optbox="deload"><span class="opt-t">🛌 أسبوع الـ Deload <small>(المجاميع بتبقى النص آخر أسبوع في الدورة للاستشفاء)</small></span><div class="opt-c"></div></div>
+    <div class="lg-n" id="deloadNote"></div>
     <label class="tgl"><span class="tgl-t"><b>🦴 روتين إحماء المفاصل الذكي (Smart Joint Prep)</b><small>كارت صغير قابل للطي في تبويب النهارده يجهّز مفاصلك في دقيقتين حسب يوم التمرين وسجل الألم النشط</small></span><input type="checkbox" data-feat="jointPrep"><i></i></label>
     <label class="tgl"><span class="tgl-t"><b>📅 افتح على تمرين النهارده</b><small>أول ما تفتح التطبيق يروح لليوم اللي عليك</small></span><input type="checkbox" data-set="autoToday"><i></i></label>
     <label class="tgl"><span class="tgl-t"><b>📦 صغّر التمارين اللي خلصت</b><small>الكارت يبقى سطر واحد بالأوزان اللي عملتها</small></span><input type="checkbox" data-set="collapseDone"><i></i></label>
@@ -2661,7 +2663,8 @@ var OPTS={
   density:[{v:"comfy",n:"مريح"},{v:"compact",n:"مضغوط"}],
   video:[{v:"big",n:"صورة كبيرة"},{v:"small",n:"صورة صغيرة"},{v:"off",n:"زرار بس"}],
   inc:[{v:"auto",n:"تلقائي"},{v:"1",n:"1 kg"},{v:"2",n:"2 kg"},{v:"2.5",n:"2.5 kg"},{v:"5",n:"5 kg"}],
-  order:[{v:"seq",n:"بالدور"},{v:"week",n:"حسب أيام الأسبوع"}]
+  order:[{v:"seq",n:"بالدور"},{v:"week",n:"حسب أيام الأسبوع"}],
+  deload:[{v:"auto",n:"🛌 تلقائي"},{v:"off",n:"⛔ مقفول"}]
 };
 OPTS.scale.d=1;
 function applyPrefs(){
@@ -3018,6 +3021,7 @@ function normalize(s){
   var r0=st0.rt||{};s.settings.rt={};Object.keys(RT_DEF).forEach(function(k){s.settings.rt[k]=r0[k]!==undefined?r0[k]:RT_DEF[k];});
   if(s.settings.rt.style==="island")s.settings.rt.style="bubble";
   if(r0.pos&&typeof r0.pos==="object")s.settings.rt.pos=r0.pos;
+  s.settings.deload=st0.deload==="off"?"off":"auto"; /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
 
   FEATS.forEach(function(f){s.settings.feat[f.k]=!(st0.feat&&st0.feat[f.k]===false);});
   ["scale","density","video","inc","order"].forEach(function(k){
@@ -3358,9 +3362,10 @@ function daysBetween(a,b){return Math.round((b-a)/86400000);}
 function mesoInfo(){
   var m=state.meso,ws=weekStart(new Date()),weeks=Math.floor(daysBetween(parseISO(m.start),ws)/7);
   if(weeks<0)weeks=0;
-  var week=weeks%m.len+1,key=isoOf(ws),auto=week===m.len;
-  var dl=Object.prototype.hasOwnProperty.call(m.manual,key)?!!m.manual[key]:auto;
-  return {week:week,len:m.len,cycle:Math.floor(weeks/m.len)+1,key:key,auto:auto,deload:dl};
+  var off=state.settings&&state.settings.deload==="off"; /* مقفول من الإعدادات = مفيش Deload خالص */
+  var week=weeks%m.len+1,key=isoOf(ws),auto=!off&&week===m.len;
+  var dl=off?false:(Object.prototype.hasOwnProperty.call(m.manual,key)?!!m.manual[key]:auto);
+  return {week:week,len:m.len,cycle:Math.floor(weeks/m.len)+1,key:key,auto:auto,deload:dl,off:off};
 }
 function isDeload(){return mesoInfo().deload;}
 function num(v){var x=parseFloat(v);return isNaN(x)?0:x;}
@@ -4459,8 +4464,8 @@ function chartSVG(hist,cur,mode){
 /* ====================== الدورة التدريبية + الـ Deload ====================== */
 function renderCycle(){
   var mi=mesoInfo(),dots="",i,manual=Object.prototype.hasOwnProperty.call(state.meso.manual,mi.key);
-  for(i=1;i<=mi.len;i++)dots+='<span class="cy-dot'+(i<mi.week?" past":"")+(i===mi.week?" now":"")+(i===mi.len?" last":"")+'">'+(i===mi.len?"🛌":'<span class="en">'+i+'</span>')+'</span>';
-  var stt=mi.deload
+  for(i=1;i<=mi.len;i++){var dlDot=i===mi.len&&!mi.off;dots+='<span class="cy-dot'+(i<mi.week?" past":"")+(i===mi.week?" now":"")+(dlDot?" last":"")+'">'+(dlDot?"🛌":'<span class="en">'+i+'</span>')+'</span>';}
+  var stt=mi.off?'⛔ الـ <span class="en">Deload</span> مقفول من الإعدادات — كل الأسابيع بالمجاميع الكاملة':mi.deload
     ?(manual?'🛌 أسبوع <span class="en">Deload</span> — متفعّل يدوي':'🛌 أسبوع <span class="en">Deload</span> — أوتوماتيك لأنه آخر أسبوع في الدورة')
     :(manual&&mi.auto?'💪 أسبوع عادي — لغيت الـ <span class="en">Deload</span> يدوي':'💪 أسبوع تمرين عادي');
   var lens=[6,7,8].map(function(n){return '<button class="cy-len'+(n===mi.len?" on":"")+'" data-cylen="'+n+'"><span class="en">'+n+'</span> أسابيع</button>';}).join("");
@@ -4468,10 +4473,11 @@ function renderCycle(){
     '<div class="lg-h">🗓️ الدورة التدريبية <span class="lg-hs">الدورة <b class="en">'+mi.cycle+'</b> • الأسبوع <b class="en">'+mi.week+'</b> من <b class="en">'+mi.len+'</b></span></div>'+
     '<div class="cy-dots">'+dots+'</div>'+
     '<div class="cy-st'+(mi.deload?" dl":"")+'">'+stt+'</div>'+
-    '<div class="cy-acts"><button class="btn cy-btn'+(mi.deload?" on":"")+'" data-cy="dl">'+(mi.deload?"↩️ إلغاء الـ Deload الأسبوع ده":"🛌 فعّل Deload الأسبوع ده")+'</button>'+
+    '<div class="cy-acts">'+(mi.off?'':'<button class="btn cy-btn'+(mi.deload?" on":"")+'" data-cy="dl">'+(mi.deload?"↩️ إلغاء الـ Deload الأسبوع ده":"🛌 فعّل Deload الأسبوع ده")+'</button>')+
     '<button class="btn cy-btn" data-cy="reset">↺ دورة جديدة من الأسبوع ده</button></div>'+
     '<div class="cy-lens"><span>طول الدورة:</span>'+lens+'</div>'+
-    '<div class="lg-n">آخر أسبوع في الدورة بيبقى <span class="en">Deload</span> أوتوماتيك بنص المجاميع للاستشفاء. فعّله بدري لو الأرقام وقفت أسبوعين أو مفاصلك تعبانة.</div>'+
+    (mi.off?'<div class="lg-n">الـ <span class="en">Deload</span> مقفول. تقدر ترجّعه تلقائي من ⚙️ الإعدادات ← أثناء التمرين.</div>':'')+(mi.off?'':
+    '<div class="lg-n">آخر أسبوع في الدورة بيبقى <span class="en">Deload</span> أوتوماتيك بنص المجاميع للاستشفاء. فعّله بدري لو الأرقام وقفت أسبوعين أو مفاصلك تعبانة.</div>')+
     rotationHTML(mi)+
   '</section>';
 }
@@ -4480,6 +4486,7 @@ document.getElementById("cycleCard").addEventListener("click",function(e){
   var mi=mesoInfo();
   if(b.dataset.cylen){state.meso.len=+b.dataset.cylen;state.meso.manual={};}
   else if(b.dataset.cy==="dl"){
+    if(mi.off)return;
     var want=!mi.deload;
     if(want===mi.auto)delete state.meso.manual[mi.key]; else state.meso.manual[mi.key]=want;
     logEvent(want?"🛌 Deload يدوي للأسبوع":"💪 اتلغى الـ Deload");toast(want?"🛌 الأسبوع ده بقى Deload":"💪 رجع أسبوع عادي");
@@ -4557,6 +4564,10 @@ function renderOrderNote(){
 }
 function renderOpts(){
   renderOrderNote();
+  var dn=document.getElementById("deloadNote");
+  if(dn)dn.innerHTML=state.settings.deload==="off"
+    ?'⛔ <b>مقفول:</b> مفيش Deload خالص — كل الأسابيع بالمجاميع الكاملة، ومفيش اقتراحات Deload. لو حسيت بإرهاق شديد افتحه تاني.'
+    :'🛌 <b>تلقائي:</b> آخر أسبوع في كل دورة (<span class="en">'+state.meso.len+'</span> أسابيع) بيبقى Deload لوحده، وتقدر تفعّله بدري أو تلغيه من 📊 السجل ← الدورة التدريبية.';
   Array.prototype.forEach.call(document.querySelectorAll("#settingsCard [data-optbox]"),function(box){
     var k=box.dataset.optbox;
     box.querySelector(".opt-c").innerHTML=OPTS[k].map(function(o){
@@ -4603,7 +4614,9 @@ document.getElementById("settingsCard").addEventListener("click",function(e){
   if(e.target.closest("button[data-rtpos]")){delete state.settings.rt.pos;save();if(!rb.hidden)placeBubble();toast("↺ الفقاعة رجعت مكانها");return;}
 
   var ob=e.target.closest("button[data-opt]");
-  if(ob){state.settings[ob.dataset.opt]=ob.dataset.val;if(ob.dataset.opt==="order")logEvent("🔢 ترتيب التمرين: "+ob.textContent);save();applyPrefs();renderOpts();return;}
+  if(ob){state.settings[ob.dataset.opt]=ob.dataset.val;if(ob.dataset.opt==="order")logEvent("🔢 ترتيب التمرين: "+ob.textContent);
+    if(ob.dataset.opt==="deload"){logEvent(ob.dataset.val==="off"?"⛔ الـ Deload اتقفل":"🛌 الـ Deload بقى تلقائي");toast(ob.dataset.val==="off"?"⛔ الـ Deload اتقفل — كل الأسابيع كاملة":"🛌 الـ Deload بقى تلقائي آخر كل دورة");}
+    save();applyPrefs();renderOpts();return;}
   if(e.target.closest("button[data-wipe]")){
     if(!confirm("هتمسح كل حاجة: السجل والبرامج والمقاسات والوزن والإعدادات. متأكد؟"))return;
     if(!confirm("آخر تأكيد — مفيش رجوع بعد كده إلا لو عندك نسخة احتياطية. أمسح؟"))return;
@@ -4951,7 +4964,7 @@ function renderHome(){
   /* تنبيهات */
   var al=[];
   var II=injuryInfo();if(II&&!II.ended)al.push('<button class="hm-al" data-nav="hist">🧯 وضع الإصابة شغال: '+II.J.ar+' — باقي <b class="en">'+II.left+'</b> يوم</button>');
-  if(feat("insights")&&fatigueInfo().tired)al.push('<button class="hm-al" data-nav="hist">🔋 فيه علامات إرهاق عام — شوف التحليلات، غالباً محتاج Deload</button>');
+  if(feat("insights")&&fatigueInfo().tired)al.push('<button class="hm-al" data-nav="hist">🔋 فيه علامات إرهاق عام — شوف التحليلات'+(state.settings.deload==="off"?'، خفف شوية':'، غالباً محتاج Deload')+'</button>');
   var painN=0;if(feat("pain"))Object.keys(state.pain).forEach(function(id){if(painActive(id).length)painN++;});
   if(painN)al.push('<button class="hm-al" data-nav="hist">🩹 عندك تنبيه وجع في <b class="en">'+painN+'</b> تمرين — شوف متابعة الألم</button>');
   var lm=state.meas.length?state.meas[state.meas.length-1]:null;
@@ -5175,7 +5188,9 @@ function fatInsight(){
   var f=fatigueInfo();
   if(!f.sig.length)return '<div class="ins-ok">✔ مفيش علامات إرهاق عام دلوقتي.</div><div class="lg-n">بنراقب: نزول الأرقام في كذا تمرين، وتقييم الجلسات، وإحساسك، والوجع.</div>';
   return '<div class="ins-r'+(f.tired?" bad":"")+'">'+f.sig.map(function(x){return '<span>• '+x+'</span>';}).join("")+'</div>'+
-    (f.tired?'<div class="ins-warn">🔋 فيه أكتر من علامة إرهاق مع بعض — Deload بدري غالباً هيفيدك أكتر من إنك تكمّل.</div><button class="btn" data-fatdl="1">🛌 فعّل Deload الأسبوع ده</button>'
+    (f.tired?(state.settings.deload==="off"
+      ?'<div class="ins-warn">🔋 فيه أكتر من علامة إرهاق مع بعض — خفف الأوزان شوية ونام كويس. (الـ Deload مقفول من الإعدادات)</div>'
+      :'<div class="ins-warn">🔋 فيه أكتر من علامة إرهاق مع بعض — Deload بدري غالباً هيفيدك أكتر من إنك تكمّل.</div><button class="btn" data-fatdl="1">🛌 فعّل Deload الأسبوع ده</button>')
       :'<div class="lg-n">علامة واحدة لوحدها عادي. لو ظهرت علامتين مع بعض هنقترح Deload.</div>');
 }
 function timeInsight(){
@@ -5453,7 +5468,7 @@ document.addEventListener("click",function(e){
   if(ds.injoff){logEvent("🧯 وضع الإصابة اتقفل: "+JOINTS[state.injury.area].ar);state.injury=null;save();render();toast("✔ اتقفل وضع الإصابة");return;}
   if(ds.injarea){injSel.a=ds.injarea;renderInjury();return;}
   if(ds.injdays){injSel.days=+ds.injdays;renderInjury();return;}
-  if(ds.fatdl){var mi=mesoInfo();if(mi.auto)delete state.meso.manual[mi.key];else state.meso.manual[mi.key]=true;
+  if(ds.fatdl){var mi=mesoInfo();if(mi.off)return;if(mi.auto)delete state.meso.manual[mi.key];else state.meso.manual[mi.key]=true;
     logEvent("🛌 Deload بدري بسبب علامات الإرهاق");save();render();toast("🛌 الأسبوع ده بقى Deload");return;}
   if(ds.print){printProgram();return;}
   if(ds.csv){exportCSV(ds.csv);return;}
