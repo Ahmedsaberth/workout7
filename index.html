@@ -1231,6 +1231,88 @@ body.dense .tgt{padding:8px 10px;margin-bottom:8px}
 .prc-b{margin:10px 16px 0;padding:8px 12px;border-radius:12px;font-size:12.5px;font-weight:800;color:var(--yellow);background:rgba(var(--hl-rgb),.08);border:1px solid rgba(var(--hl-rgb),.45)}
 .hm-pr{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:800;color:var(--yellow);background:rgba(var(--hl-rgb),.07);border:1px solid rgba(var(--hl-rgb),.4)}
 
+
+/* =====================================================================
+   🧊 GLASS — لمسة زجاجية
+   الكروت شفافة وبتغبّش اللي وراها، عليها لمعة خفيفة فوق وحافة منوّرة.
+   ورا كل ده بقع لون ناعمة ثابتة عشان الزجاج يبان.
+   ===================================================================== */
+:root{
+  --gl-bg:rgba(22,28,40,.52);          /* لون الزجاج نفسه */
+  --gl-bg2:rgba(255,255,255,.035);
+  --gl-edge:rgba(255,255,255,.10);     /* الحافة */
+  --gl-hi:rgba(255,255,255,.16);       /* اللمعة اللي فوق */
+  --gl-blur:blur(18px) saturate(160%);
+  --gl-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 var(--gl-hi);
+}
+html[data-theme="chalk"]{
+  --gl-bg:rgba(255,255,255,.62);--gl-bg2:rgba(255,255,255,.4);
+  --gl-edge:rgba(18,26,42,.10);--gl-hi:rgba(255,255,255,.9);
+  --gl-shadow:0 10px 28px rgba(18,26,42,.10),inset 0 1px 0 var(--gl-hi);
+}
+html[data-theme="oled"]{--gl-bg:rgba(14,14,16,.6)}
+
+/* بقع اللون اللي ورا الزجاج (ثابتة ومش بتتحرك مع السكرول) */
+.glass-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.glass-orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.glass-orbs i:nth-child(1){width:60vmax;height:60vmax;top:-22vmax;right:-18vmax;background:radial-gradient(circle,color-mix(in srgb,var(--t-train) 55%,transparent),transparent 70%)}
+.glass-orbs i:nth-child(2){width:55vmax;height:55vmax;bottom:-20vmax;left:-20vmax;background:radial-gradient(circle,color-mix(in srgb,var(--t-body) 50%,transparent),transparent 70%)}
+.glass-orbs i:nth-child(3){width:40vmax;height:40vmax;top:38%;left:30%;background:radial-gradient(circle,color-mix(in srgb,var(--t-food) 30%,transparent),transparent 70%);opacity:.35}
+html[data-theme="chalk"] .glass-orbs i{opacity:.35}
+@keyframes orbDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vmax,2vmax,0) scale(1.08)}}
+.glass-orbs i{animation:orbDrift 22s ease-in-out infinite}
+.glass-orbs i:nth-child(2){animation-duration:28s;animation-direction:reverse}
+.glass-orbs i:nth-child(3){animation-duration:34s}
+
+/* الكروت */
+.hm-card,.plan-sec,.lg-card,.ex-card,.pg-head,#dayView .day-banner,#histView .plan-entry,.glossary,.h-card,.sm-bar-card,.m-card,.day-progress,.xp-strip{
+  -webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);
+  box-shadow:var(--gl-shadow);position:relative}
+.hm-card[class*="tone-"],.plan-sec[class*="tone-"],.lg-card,#histView .plan-entry,.pg-head,#dayView .day-banner{
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 16%,transparent) 0%,var(--gl-bg) 55%)!important}
+.ex-card,.glossary,.h-card,.day-progress,.xp-strip,.hm-card:not([class*="tone-"]),.plan-sec:not([class*="tone-"]){background:var(--gl-bg)!important}
+.ex-card.done{background:linear-gradient(160deg,color-mix(in srgb,var(--t-food) 14%,transparent),var(--gl-bg) 55%)!important}
+.sm-bar-card,.m-card{background:var(--gl-bg2)!important;border-color:var(--gl-edge)!important}
+/* لمعة الزجاج: خط نور رفيع فوق الكارت */
+.hm-card::before,.plan-sec::before,.lg-card::before,.ex-card::before,.pg-head::before,#dayView .day-banner::before,.md::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,var(--gl-hi),transparent 38%);opacity:.35;mix-blend-mode:overlay}
+.hm-card,.plan-sec,.lg-card,.ex-card,.pg-head,#dayView .day-banner,.md{isolation:isolate}
+.hm-card::before,.plan-sec::before,.lg-card::before,.ex-card::before,.pg-head::before,#dayView .day-banner::before,.md::before{z-index:-1}
+
+/* أيقونة عنوان الصفحة: زجاج ملوّن */
+.pg-ic{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 var(--gl-hi)}
+
+/* شريط التنقل وشريط الأيام والهيدر */
+.tabs.bnav{background:color-mix(in srgb,var(--gl-bg) 85%,transparent)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border-top:1px solid var(--gl-edge);box-shadow:0 -8px 30px rgba(0,0,0,.25),inset 0 1px 0 var(--gl-hi)}
+.nav-b.active{box-shadow:inset 0 1px 0 var(--gl-hi),0 4px 14px color-mix(in srgb,var(--tc) 22%,transparent)}
+.day-strip{background:color-mix(in srgb,var(--gl-bg) 80%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.ds-b{background:var(--gl-bg2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.timerbar{background:color-mix(in srgb,var(--gl-bg) 88%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+body:before{background:color-mix(in srgb,var(--gl-bg) 80%,transparent)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+
+/* الحقول والأزرار الصغيرة جوه الكروت */
+.set-row input,.hm-wq input,.m-f input,.sm-num-in,.ed-in,.lib-tools input,select{
+  background:var(--gl-bg2)!important;border-color:var(--gl-edge)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dchip,.sm-chip,.sm-badge,.hm-stats>span,.hm-wk>span{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* النوافذ المنبثقة والتوست */
+.md-bg{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.md{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.08),var(--gl-bg) 60%)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--gl-edge)!important;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 var(--gl-hi)!important}
+.toast{background:color-mix(in srgb,var(--gl-bg) 90%,transparent)!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 var(--gl-hi)!important}
+.coach-b{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* الموبايلات الضعيفة/البطارية: لو المتصفح مش بيدعم الغباش نرجع للون صلب */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--gl-bg:rgba(22,28,40,.94)}
+  html[data-theme="chalk"]{--gl-bg:rgba(255,255,255,.96)}
+}
+
 /* =====================================================================
    ✨ MOTION — حركة سلسة ومرنة (كلها بتتقفل لوحدها لو الموبايل مفعّل "تقليل الحركة")
    ===================================================================== */
@@ -1939,6 +2021,7 @@ body{padding-bottom:calc(var(--navh) + 110px)!important}
 </style>
 </head>
 <body>
+<div class="glass-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="stars" id="stars"></div>
 
 <header>
