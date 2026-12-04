@@ -1230,6 +1230,60 @@ body.dense .tgt{padding:8px 10px;margin-bottom:8px}
 .prc button{margin-inline-start:auto;padding:5px 10px;border-radius:9px;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:800;font-size:12px;color:var(--bg);background:var(--yellow);border:none}
 .prc-b{margin:10px 16px 0;padding:8px 12px;border-radius:12px;font-size:12.5px;font-weight:800;color:var(--yellow);background:rgba(var(--hl-rgb),.08);border:1px solid rgba(var(--hl-rgb),.45)}
 .hm-pr{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:800;color:var(--yellow);background:rgba(var(--hl-rgb),.07);border:1px solid rgba(var(--hl-rgb),.4)}
+
+/* =====================================================================
+   ✨ MOTION — حركة سلسة ومرنة (كلها بتتقفل لوحدها لو الموبايل مفعّل "تقليل الحركة")
+   ===================================================================== */
+:root{--ease-out:cubic-bezier(0.16,1,0.3,1);--spring2:cubic-bezier(0.34,1.4,0.64,1)}
+/* انتقال الصفحات: اتجاه الدخول على حسب مكان التاب (يمين/شمال) أو طلوع لتحت للصفحات الفرعية */
+@keyframes pgInL{from{opacity:0;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
+@keyframes pgInR{from{opacity:0;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
+@keyframes pgInB{from{opacity:0;transform:translate3d(0,22px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}to{opacity:1}}
+.pg-in.from-l{animation:pgInL .46s var(--ease-out) both}
+.pg-in.from-r{animation:pgInR .46s var(--ease-out) both}
+.pg-in.from-b{animation:pgInB .5s var(--ease-out) both}
+.pg-in.from-0{animation:pgFade .35s ease both}
+/* الكروت بتدخل ورا بعض بمرونة */
+@keyframes stIn{0%{opacity:0;transform:translate3d(0,18px,0) scale(.97)}70%{opacity:1}100%{opacity:1;transform:none}}
+.st-in{animation:stIn .62s var(--spring2) both;animation-delay:calc(var(--i,0) * 55ms + 70ms)}
+/* أشرطة التقدم بتتملي قدام عينك */
+@keyframes barIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pg-in .fs-bar b,.pg-in .sm-fill,.pg-in .xp-bar b,.pg-in .wv-bar b,.pg-in .ds-pr b,.pg-in #dayBarFill{
+  transform-origin:100% 50%;animation:barIn 1s var(--ease-out) both .25s}
+#xpStrip.xp-in .xp-bar b{transform-origin:100% 50%;animation:barIn 1.1s var(--ease-out) both .3s}
+/* لمسة الأزرار: بتنضغط وترجع بمرونة */
+.btn,.nav-b,.ds-b,.plan-entry,.hm-al,.sm-chip,.sm-preset-btn,.dchip,.tgt-fill,.set-ok,.cl-head,.plan-back,.xp-strip,.new-session{
+  transition:transform .35s var(--spring2),background-color .25s,border-color .25s,box-shadow .25s,color .25s;-webkit-tap-highlight-color:transparent}
+.btn:active,.nav-b:active,.ds-b:active,.plan-entry:active,.hm-al:active,.sm-chip:active,.sm-preset-btn:active,.dchip:active,
+.tgt-fill:active,.set-ok:active,.cl-head:active,.plan-back:active,.xp-strip:active,.new-session:active{transform:scale(.955);transition-duration:.08s}
+/* التاب اللي اخترته: الأيقونة بتنط والخلفية بتظهر */
+@keyframes navPop{0%{transform:scale(.6) translateY(4px)}55%{transform:scale(1.22) translateY(-3px)}100%{transform:translateY(-1px)}}
+@keyframes navBg{from{background:transparent;box-shadow:none}}
+.nav-b.pop .nav-ic{animation:navPop .55s var(--spring2) both}
+.nav-b.pop{animation:navBg .4s ease both}
+@keyframes dsPop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:none}}
+.ds-b.pop{animation:dsPop .45s var(--spring2) both}
+/* الأقسام اللي بتتفتح (details) بتنزل بنعومة */
+@keyframes openDown{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+details.just-opened>:not(summary){animation:openDown .38s var(--ease-out) both}
+.chev,.sm-cfg summary span:last-child{transition:transform .35s var(--spring2)!important}
+/* النوافذ المنبثقة */
+.md-bg{z-index:120}
+@keyframes mdBg{from{opacity:0}to{opacity:1}}
+@keyframes mdIn{0%{opacity:0;transform:translate3d(0,26px,0) scale(.94)}100%{opacity:1;transform:none}}
+.md-bg:not([hidden]){animation:mdBg .25s ease both}
+.md-bg:not([hidden]) .md{animation:mdIn .5s var(--spring2) both}
+/* التوست بينزل بمرونة */
+.toast{transition:transform .5s var(--spring2)!important}
+/* الكارت لما يتقفل (✔ إتمام التمرين) بيلمع أخضر لحظة */
+@keyframes doneGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--t-food) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.ex-card.just-done{animation:doneGlow .9s ease-out}
+@keyframes tickPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
+.set-ok.just-on{animation:tickPop .45s var(--spring2)}
+/* زرار "ابدأ التمرين" بيتنفس عشان يلفت النظر */
+@keyframes breathe{0%,100%{box-shadow:0 6px 18px color-mix(in srgb,var(--tc) 28%,transparent)}50%{box-shadow:0 8px 30px color-mix(in srgb,var(--tc) 55%,transparent)}}
+.hm-today .hm-go{animation:breathe 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
   *{-webkit-animation:none!important;animation:none!important;transition:none!important}
 }
@@ -7073,6 +7127,69 @@ document.getElementById("settingsCard").addEventListener("click",function(e){
     return;
   }
 });
+
+/* ====================== ✨ حركة الانتقال بين الصفحات ======================
+   render() بيرسم الصفحة زي ما هو — والكود ده بيضيف الحركة بس لما الصفحة أو اليوم يتغيّر
+   (مش مع كل ضغطة جوه نفس الصفحة، عشان الكروت ما تتهزش وانت بتكتب) */
+var NAV_ORDER=["home","day","food","hist","settings"];
+var VIEW_EL={day:"dayView",hist:"histView",home:"homeView",food:"foodView",settings:"settingsView",plan:"planView",
+  meas:"measView",edit:"editView",recov:"recovView",weight:"weightView",lib:"libView"};
+var motionLast=null;
+function motionKey(){return state.view+(state.view==="day"?":"+state.day:"");}
+function motionClean(){
+  Array.prototype.forEach.call(document.querySelectorAll(".pg-in"),function(v){v.classList.remove("pg-in","from-l","from-r","from-b","from-0");});
+  Array.prototype.forEach.call(document.querySelectorAll(".st-in"),function(k){k.classList.remove("st-in");});
+}
+function animateView(prev){
+  var el=document.getElementById(VIEW_EL[state.view]||"dayView");if(!el)return;
+  var cls="from-0";
+  if(prev){
+    var pv=prev.split(":"),pNav=navOf(pv[0]),nNav=navOf(state.view);
+    if(pNav!==nNav){cls=NAV_ORDER.indexOf(nNav)>NAV_ORDER.indexOf(pNav)?"from-l":"from-r";} /* التطبيق عربي: التاب اللي على الشمال بيدخل من الشمال */
+    else if(pv[0]==="day"&&state.view==="day"){cls=state.day>+pv[1]?"from-l":"from-r";}
+    else cls="from-b"; /* صفحة فرعية (الوزن، الخريطة، المكتبة...) */
+  }
+  motionClean(); /* شيل الحركة من الصفحة اللي قبلها فوراً */
+  void el.offsetWidth;el.classList.add("pg-in",cls);
+  var kids=el.querySelectorAll(".pg-head,.day-banner,.day-progress,#homeBody>*,#foodBody>*,#foodView>.plan-sec,#exList>*,#settingsCard>*,#histView>.plan-entry,#histView>.h-stats,#histView>div>.lg-card,#histView>div>details,.plan-sec");
+  var n=0;Array.prototype.forEach.call(kids,function(k){
+    if(n>=14||k.offsetParent===null)return;
+    k.style.setProperty("--i",n++);k.classList.remove("st-in");void k.offsetWidth;k.classList.add("st-in");
+  });
+  clearTimeout(animateView.t);
+  animateView.t=setTimeout(motionClean,1700);
+  var nb=tabsBox.querySelector(".nav-b.active");
+  if(nb&&(!prev||navOf(prev.split(":")[0])!==navOf(state.view)))nb.classList.add("pop");
+  var db=document.querySelector("#dayStrip .ds-b.active");
+  if(db&&state.view==="day"&&prev&&prev!==motionLast+"x")db.classList.add("pop");
+}
+(function(){
+  var baseRender=render;
+  render=function(){
+    var k=motionKey(),prev=motionLast;
+    var r=baseRender.apply(this,arguments);
+    if(k!==prev){motionLast=k;animateView(prev);}
+    return r;
+  };
+})();
+/* الأقسام اللي بتتفتح باليد بس هي اللي تتحرك (مش اللي بتترسم مفتوحة) */
+document.addEventListener("toggle",function(e){
+  var d=e.target;if(!d||d.tagName!=="DETAILS"||!d.open)return;
+  d.classList.add("just-opened");setTimeout(function(){d.classList.remove("just-opened");},450);
+},true);
+/* ✔ المجموعة و"إتمام التمرين": لمعة صغيرة على العنصر اللي اتغيّر بس */
+document.addEventListener("click",function(e){
+  var ok=e.target.closest(".set-ok");
+  if(ok){var card=ok.closest(".ex-card"),idx=card?Array.prototype.indexOf.call(card.querySelectorAll(".set-ok"),ok):-1,cid=card&&card.id;
+    setTimeout(function(){var c2=cid&&document.getElementById(cid),o2=c2&&c2.querySelectorAll(".set-ok")[idx];
+      if(o2&&o2.classList.contains("on")){o2.classList.add("just-on");setTimeout(function(){o2.classList.remove("just-on");},500);}},30);}
+},true);
+document.getElementById("mdBg").addEventListener("click",function(e){
+  var b=e.target.closest("[data-cfyes]");if(!b||!pendingConfirm||pendingConfirm.kind!=="done")return;
+  var id="card-"+pendingConfirm.idx;
+  setTimeout(function(){var c=document.getElementById(id);if(c&&c.classList.contains("done")){c.classList.add("just-done");setTimeout(function(){c.classList.remove("just-done");},950);}},40);
+},true);
+document.getElementById("xpStrip").classList.add("xp-in");
 
 /* ====================== INIT ====================== */
 applyTheme(state.settings.theme);
