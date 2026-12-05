@@ -2106,6 +2106,21 @@ html[data-theme="chalk"] .tabs.bnav{box-shadow:0 14px 36px rgba(18,26,42,.16),in
 .timerbar .quick button{width:100%;margin:0}
 .nav-ic.emo{font-size:21px;line-height:1}
 .nav-b:not(.active) .nav-ic.emo{filter:grayscale(.55);opacity:.75}
+
+/* =====================================================================
+   🧭 الشريط العايم بينكمش وانت نازل في الصفحة، ويفرد تاني أول ما تطلع لفوق
+   ===================================================================== */
+.tabs.bnav{transition:max-width .5s var(--spring2,ease),border-radius .4s,box-shadow .4s,background .4s}
+.nav-b{transition:min-height .45s var(--ease-out,ease),background .3s}
+.nav-n{display:block;max-height:16px;overflow:hidden;transition:max-height .35s var(--ease-out,ease),opacity .25s,transform .35s var(--ease-out,ease)}
+.nav-ic{transition:width .45s var(--spring2,ease),height .45s var(--spring2,ease),background .3s,border-color .3s,box-shadow .3s,transform .35s}
+.timerbar{transition:bottom .45s var(--ease-out,ease),transform .35s ease!important}
+body.nav-mini{--navh:calc(80px + env(safe-area-inset-bottom))}
+body.nav-mini .tabs.bnav{max-width:290px;border-radius:24px}
+body.nav-mini .bnav .tabs-inner{padding:5px 6px}
+body.nav-mini .nav-b{min-height:44px;gap:0}
+body.nav-mini .nav-n{max-height:0;opacity:0;transform:translateY(4px)}
+body.nav-mini .nav-ic{width:40px;height:34px}
 </style>
 </head>
 <body>
@@ -7511,7 +7526,7 @@ function animateView(prev){
   render=function(){
     var k=motionKey(),prev=motionLast;
     var r=baseRender.apply(this,arguments);
-    if(k!==prev){motionLast=k;animateView(prev);}
+    if(k!==prev){motionLast=k;animateView(prev);if(window.navExpand)window.navExpand();}
     return r;
   };
 })();
@@ -7545,6 +7560,22 @@ document.addEventListener("click",function(e){
   var id=b.dataset.setgo;state.view="settings";save();render();
   var d=document.getElementById(id);if(d){d.open=true;setTimeout(function(){d.scrollIntoView({behavior:"smooth",block:"start"});},80);}
 });
+
+/* ====================== الشريط العايم: ينكمش مع النزول ويفرد مع الطلوع ====================== */
+(function(){
+  var lastY=window.pageYOffset||0,mini=false;
+  function setMini(on){if(on===mini)return;mini=on;document.body.classList.toggle("nav-mini",on);}
+  function onScroll(){
+    var y=window.pageYOffset||document.documentElement.scrollTop||0,dy=y-lastY,
+        nearEnd=window.innerHeight+y>=document.documentElement.scrollHeight-40;
+    if(y<60||nearEnd)setMini(false);          /* أول الصفحة وآخرها: مفرود دايماً */
+    else if(dy>8)setMini(true);               /* نازل */
+    else if(dy<-8)setMini(false);             /* طالع */
+    if(Math.abs(dy)>8||y<60)lastY=y;
+  }
+  window.addEventListener("scroll",onScroll,{passive:true}); /* حساب خفيف جداً — مش محتاج requestAnimationFrame */
+  window.navExpand=function(){setMini(false);lastY=window.pageYOffset||0;};
+})();
 
 /* ====================== INIT ====================== */
 applyTheme(state.settings.theme);
