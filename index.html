@@ -2122,6 +2122,35 @@ body.nav-mini .nav-b{min-height:44px;gap:0}
 body.nav-mini .nav-n{max-height:0;opacity:0;transform:translateY(4px)}
 body.nav-mini .nav-ic{width:40px;height:34px}
 .vmute{flex:1;font-size:11px;font-weight:800;color:var(--muted);align-self:center}
+
+/* =====================================================================
+   🎬 مشغّل الفيديو: من غير اسم الفيديو ولوجو يوتيوب والكابشن —
+   الأزرار بتظهر بس لما تلمس الفيديو
+   ===================================================================== */
+.vframe.yt iframe{top:-64px!important;bottom:auto!important;height:calc(100% + 128px)!important;pointer-events:none}
+.yt-tap{position:absolute;inset:0;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.yt-ui{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 55%,rgba(0,0,0,.6))}
+.vframe.yt.ui-on .yt-ui{opacity:1}
+.vframe.yt.ui-on .yt-ui>*{pointer-events:auto}
+.yt-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+  background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer}
+.yt-big svg{width:28px;height:28px;fill:#fff}
+.yt-big .i-pause{display:none}.vframe.yt.is-playing .yt-big .i-pause{display:inline}.vframe.yt.is-playing .yt-big .i-play{display:none}
+.yt-skip{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(0,0,0,.35);color:#fff;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:12px;cursor:pointer}
+.yt-skip.back{left:calc(50% - 98px)}.yt-skip.fwd{left:calc(50% + 54px)}
+.yt-bar{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;gap:8px}
+.yt-time{font-family:'Chakra Petch',sans-serif;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.yt-seek{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;cursor:pointer;
+  background:linear-gradient(90deg,var(--t-train) var(--p,0%),rgba(255,255,255,.3) var(--p,0%))}
+.yt-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--t-train) 45%,transparent)}
+.yt-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
+.yt-btn{flex:0 0 auto;width:32px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center}
+.yt-btn .i-off{display:none}.vframe.yt.is-muted .yt-btn .i-off{display:inline}.vframe.yt.is-muted .yt-btn .i-on{display:none}
+.vframe.yt:fullscreen,.vframe.yt:-webkit-full-screen{border-radius:0;aspect-ratio:auto}
+.jp-vwrap{margin-top:8px}
+.jp-vwrap .vframe{border-radius:12px}
 </style>
 </head>
 <body>
@@ -3723,7 +3752,7 @@ function smartJointPrepHTML(dayIdx){
         '<button type="button" class="jp-vid-btn" data-jpvid="'+dr.id+'">'+(vOpen?"✕ إغلاق":"▶ فيديو")+'</button>'+
         '<button type="button" class="jp-chk'+(ok?" done":"")+'" data-jpchk="'+R.dayIdx+':'+dr.id+'">'+(ok?"✔":"○")+'</button>'+
       '</div>'+
-      (vOpen?'<div class="jp-vframe" dir="ltr"><iframe dir="ltr" frameborder="0" scrolling="no" src="'+ytSrc(dr.v)+'" title="'+esc(dr.en)+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>':'')+
+      (vOpen?'<div class="jp-vwrap">'+ytEmbed("jp"+dr.id,dr.v,dr.en)+'</div>':'')+
     '</div>';
   }).join("");
   return '<details class="hm-card tone-recov jprep-card'+(allDone?" all-done":"")+(R.hasPain?" pain-mode":"")+'" id="jprepCard"'+(isOpen?" open":"")+'>'+
@@ -5255,12 +5284,34 @@ var vidOpen={};
    الحل: على iOS الفيديو بيبدأ صامت من أول ضغطة (وتفتح الصوت من زرار 🔊 في الفيديو)،
    وعلى أندرويد والكمبيوتر بيبدأ بالصوت على طول. */
 var IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function ytSrc(id){return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0&modestbranding=1"+(IS_IOS?"&mute=1":"");}
+/* أزرار يوتيوب نفسها (controls) مقفولة، والفيديو مقصوص من فوق وتحت عشان اسم الفيديو واللوجو والكابشن
+   ما يظهروش. بدلهم أزرار بتاعتنا بتظهر بس لما تلمس الفيديو، وبتختفي لوحدها بعد ٣ ثواني. */
+function ytSrc(id){
+  var org=/^https?:/.test(location.protocol)?"&origin="+encodeURIComponent(location.origin):"";
+  return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1"+org+(IS_IOS?"&mute=1":"");
+}
+var FS_OK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function ytEmbed(key,id,title){
+  return '<div class="vframe yt" dir="ltr" data-ytk="'+esc(key)+'">'+
+    '<iframe dir="ltr" frameborder="0" scrolling="no" src="'+ytSrc(id)+'" title="'+esc(title)+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>'+
+    '<div class="yt-tap" data-yttap="1" aria-label="اظهر أزرار الفيديو"></div>'+
+    '<div class="yt-ui">'+
+      '<button type="button" class="yt-big" data-ytcmd="toggle" aria-label="تشغيل/إيقاف"><svg viewBox="0 0 24 24"><path class="i-play" d="M8 5v14l11-7z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>'+
+      '<button type="button" class="yt-skip back" data-ytcmd="back" aria-label="رجوع ١٠ ثواني">↺10</button>'+
+      '<button type="button" class="yt-skip fwd" data-ytcmd="fwd" aria-label="قدّام ١٠ ثواني">10↻</button>'+
+      '<div class="yt-bar">'+
+        '<span class="yt-time">0:00 / 0:00</span>'+
+        '<input type="range" class="yt-seek" min="0" max="100" step="0.1" value="0" aria-label="مكان الفيديو">'+
+        '<button type="button" class="yt-btn" data-ytcmd="mute" aria-label="الصوت"><span class="i-on">🔊</span><span class="i-off">🔇</span></button>'+
+        (FS_OK?'<button type="button" class="yt-btn" data-ytcmd="fs" aria-label="ملء الشاشة">⛶</button>':'')+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
 function vidPlayer(i,ex){
   return '<div class="vplay" id="vplay-'+i+'">'+
-    '<div class="vframe" dir="ltr"><iframe dir="ltr" frameborder="0" scrolling="no" src="'+ytSrc(ex.v)+'" title="'+esc(ex.n)+'" '+
-    'allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>'+
-    '<div class="vctl">'+(IS_IOS?'<span class="vmute">🔇 شغال من غير صوت — دوس 🔊 في الفيديو</span>':'')+
+    ytEmbed("ex"+i,ex.v,ex.n)+
+    '<div class="vctl">'+
     '<a href="https://youtu.be/'+ex.v+'" target="_blank" rel="noopener">↗️ يوتيوب</a><button type="button" data-vclose="'+i+'">✕</button></div></div>';
 }
 
@@ -7595,6 +7646,70 @@ document.addEventListener("click",function(e){
   window.navExpand=function(){setMini(false);lastY=window.pageYOffset||0;};
   window.navApply=function(){mini=!pinned()&&mini;setMini(pinned()?true:false);}; /* بعد تغيير الإعداد */
   if(pinned())setMini(true);
+})();
+
+/* ====================== 🎬 أزرار الفيديو بتاعتنا (بتكلم يوتيوب بالـ postMessage) ====================== */
+(function(){
+  var YT={}; /* حالة كل فيديو: وقت/مدة/شغال/صامت */
+  function frameOf(el){return el&&el.closest(".vframe.yt");}
+  function ifr(fr){return fr&&fr.querySelector("iframe");}
+  function send(fr,func,args){var f=ifr(fr);if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:"command",func:func,args:args||[]}),"*");}
+  function st(fr){var k=fr.dataset.ytk;return YT[k]||(YT[k]={t:0,d:0,playing:true,muted:IS_IOS});}
+  function fmt(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+":"+(x%60<10?"0":"")+x%60;}
+  function paint(fr){
+    var S=st(fr);
+    fr.classList.toggle("is-playing",!!S.playing);fr.classList.toggle("is-muted",!!S.muted);
+    var tm=fr.querySelector(".yt-time"),sk=fr.querySelector(".yt-seek");
+    if(tm)tm.textContent=fmt(S.t)+" / "+fmt(S.d);
+    if(sk&&!sk.dragging&&S.d){sk.max=S.d;sk.value=S.t;sk.style.setProperty("--p",(S.t/S.d*100)+"%");}
+  }
+  function showUI(fr,keep){
+    fr.classList.add("ui-on");clearTimeout(fr._hide);
+    if(!keep)fr._hide=setTimeout(function(){if(st(fr).playing)fr.classList.remove("ui-on");},3000);
+  }
+  /* أول ما الـ iframe يحمّل نطلب منه يبعتلنا الوقت والحالة */
+  document.addEventListener("load",function(e){
+    var f=e.target;if(!f||f.tagName!=="IFRAME")return;var fr=frameOf(f);if(!fr)return;
+    function listen(){if(f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:"listening",id:fr.dataset.ytk,channel:"widget"}),"*");}
+    listen();setTimeout(listen,400);setTimeout(listen,1200);paint(fr);
+  },true);
+  window.addEventListener("message",function(e){
+    if(!/youtube(-nocookie)?\.com$/.test((e.origin||"").replace(/^https?:\/\/(www\.)?/,"")))return;
+    var m;try{m=typeof e.data==="string"?JSON.parse(e.data):e.data;}catch(x){return;}
+    if(!m)return;
+    var fr=null;Array.prototype.some.call(document.querySelectorAll(".vframe.yt iframe"),function(f){if(f.contentWindow===e.source){fr=frameOf(f);return true;}});
+    if(!fr)return;var S=st(fr),inf=m.info;
+    if(m.event==="onStateChange"&&typeof inf==="number")S.playing=inf===1||inf===3;
+    if(m.event==="infoDelivery"&&inf){
+      if(inf.currentTime!=null)S.t=inf.currentTime;if(inf.duration)S.d=inf.duration;
+      if(inf.muted!=null)S.muted=!!inf.muted;if(inf.playerState!=null)S.playing=inf.playerState===1||inf.playerState===3;
+      if(inf.playerState===0){S.playing=false;showUI(fr,true);}
+    }
+    paint(fr);
+  });
+  document.addEventListener("click",function(e){
+    var tap=e.target.closest("[data-yttap]");
+    if(tap){var fr=frameOf(tap);if(fr.classList.contains("ui-on"))fr.classList.remove("ui-on");else showUI(fr);return;}
+    var b=e.target.closest("[data-ytcmd]");if(!b)return;
+    var fr2=frameOf(b),S=st(fr2),c=b.dataset.ytcmd;
+    if(c==="toggle"){send(fr2,S.playing?"pauseVideo":"playVideo");S.playing=!S.playing;}
+    else if(c==="back"||c==="fwd"){S.t=Math.max(0,Math.min(S.d||1e9,S.t+(c==="fwd"?10:-10)));send(fr2,"seekTo",[S.t,true]);}
+    else if(c==="mute"){
+      if(S.muted){send(fr2,"unMute");send(fr2,"setVolume",[100]);}else send(fr2,"mute");
+      S.muted=!S.muted;
+      if(IS_IOS&&!S.muted)setTimeout(function(){if(st(fr2).muted)toast("📱 الآيفون مانع الصوت هنا — افتح الفيديو في يوتيوب ↗️");},900);
+    }
+    else if(c==="fs"){var el=fr2;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}
+    paint(fr2);showUI(fr2,!S.playing);
+  });
+  document.addEventListener("input",function(e){
+    var sk=e.target.closest(".yt-seek");if(!sk)return;var fr=frameOf(sk);sk.dragging=true;
+    st(fr).t=+sk.value;sk.style.setProperty("--p",(sk.value/(sk.max||1)*100)+"%");paint(fr);showUI(fr,true);
+  });
+  document.addEventListener("change",function(e){
+    var sk=e.target.closest(".yt-seek");if(!sk)return;var fr=frameOf(sk);sk.dragging=false;
+    send(fr,"seekTo",[+sk.value,true]);showUI(fr);
+  });
 })();
 
 /* ====================== INIT ====================== */
