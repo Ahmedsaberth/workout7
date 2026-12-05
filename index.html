@@ -4152,7 +4152,9 @@ function refreshProgress(){
 /* ====================== DAY EVENTS ====================== */
 listBox.addEventListener("click",function(e){
   var a=e.target.closest("a[data-vid]");
-  if(a&&feat("vidInApp")){e.preventDefault();vidOpen[logKey(effEx(state.day,+a.dataset.vid))]=true;render();
+  if(a&&feat("vidInApp")){e.preventDefault();
+    /* فيديو واحد بس في المرة: فتح فيديو بيقفل أي فيديو تاني مفتوح (في التمارين أو الإحماء) */
+    vidOpen={};jpVidOpen={};vidOpen[logKey(effEx(state.day,+a.dataset.vid))]=true;render();
     var c=document.getElementById("card-"+a.dataset.vid);if(c)c.scrollIntoView({block:"start"});}
 },true);
 listBox.addEventListener("keydown",function(e){
@@ -6433,7 +6435,7 @@ document.getElementById("homeView").addEventListener("click",function(e){
   if(vj){
     e.preventDefault();
     var vidId=vj.dataset.jpvid;
-    jpVidOpen[vidId]=!jpVidOpen[vidId];
+    var jpOn=!jpVidOpen[vidId];vidOpen={};jpVidOpen={};if(jpOn)jpVidOpen[vidId]=true; /* فيديو واحد بس في المرة */
     state.jprepOpen=true;
     renderHome();
     return;
@@ -7535,6 +7537,10 @@ function animateView(prev){
   var baseRender=render;
   render=function(){
     var k=motionKey(),prev=motionLast;
+    if(prev&&k!==prev){ /* سبت الصفحة أو اليوم: وقّف أي فيديو شغال (حتى لو الصفحة مستخبية) */
+      vidOpen={};jpVidOpen={};
+      Array.prototype.forEach.call(document.querySelectorAll(".vframe iframe,.jp-vframe iframe"),function(f){f.remove();});
+    }
     var r=baseRender.apply(this,arguments);
     if(k!==prev){motionLast=k;animateView(prev);if(window.navExpand)window.navExpand();}
     return r;
