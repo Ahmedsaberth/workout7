@@ -2102,6 +2102,27 @@ body.nav-mini .nav-ic{width:40px;height:34px}
 .vframe.yt:fullscreen,.vframe.yt:-webkit-full-screen{border-radius:0;aspect-ratio:auto}
 .jp-vwrap{margin-top:8px}
 .jp-vwrap .vframe{border-radius:12px}
+
+/* ☁️ النسخ السحابي */
+.cl-card{border-radius:14px;padding:12px;background:var(--gl-bg2);border:1px solid var(--gl-edge);display:grid;gap:10px}
+.cl-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.cl-row b{font-size:14px}.cl-row small{flex-basis:100%;font-size:11.5px;font-weight:700;color:var(--muted);padding-inline-start:18px}
+.cl-dot{width:10px;height:10px;border-radius:50%;background:var(--t-muted);flex:0 0 auto}
+.cl-card.ok .cl-dot{background:var(--t-food);box-shadow:0 0 10px var(--t-food)}
+.cl-card.sync .cl-dot{background:var(--t-train);animation:diPulse 1s infinite}
+.cl-card.err .cl-dot{background:var(--t-alert)}
+.cl-card.err .cl-row small{color:var(--t-alert)}
+@keyframes diPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
+.cl-steps{font-size:12.5px;font-weight:700;line-height:1.9;color:var(--text2)}
+.cl-steps ol{margin:4px 0 0;padding-inline-start:20px}
+.cl-gh{display:block;text-align:center;text-decoration:none;color:var(--white)}
+.cl-in{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--gl-edge);background:var(--bg2);color:var(--white);font-family:'Chakra Petch',monospace;font-size:13px}
+.cl-main{background:var(--tc)!important;color:#0B0E14!important;border-color:var(--tc)!important;font-weight:900}
+.cl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cl-acts .btn{margin:0}
+.cl-code{display:grid;gap:8px;padding:10px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--tc) 45%,transparent);background:color-mix(in srgb,var(--tc) 6%,transparent)}
+.cl-code b{font-size:13px}.cl-code small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.7}
+.cl-code-row{display:flex;align-items:center;gap:8px}.cl-code-row span{flex:1;font-size:12.5px;color:var(--text2)}.cl-code-row .btn{flex:0 0 auto;margin:0;padding:8px 12px}
+.cl-unlink{justify-self:start;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;padding:2px 0}
 </style>
 </head>
 <body>
@@ -2355,10 +2376,12 @@ body.nav-mini .nav-ic{width:40px;height:34px}
     </div>
   </details>
   <details class="set-grp tone-body" id="sgData">
-    <summary><span class="sg-ic">💾</span><span class="sg-t"><b>بياناتك</b><small>نسخة احتياطية، تصدير Excel، ومسح البيانات</small></span><span class="sg-chev">‹</span></summary>
+    <summary><span class="sg-ic">💾</span><span class="sg-t"><b>بياناتك</b><small>نسخ سحابي تلقائي، نسخة احتياطية، تصدير Excel</small><span class="sg-chip" id="cloudChip"></span></span><span class="sg-chev">‹</span></summary>
     <div class="sg-body">
-      <div class="set-note">🔒 بياناتك محفوظة على الموبايل ده بس. صدّر نسخة كل فترة عشان لو غيّرت الموبايل أو اتمسح المتصفح.</div>
-      <div class="set-sub">النسخة الاحتياطية</div>
+      <div class="set-note">🔒 من غير النسخ السحابي، بياناتك بتبقى على الموبايل ده بس. شغّله تحت مرة واحدة وكل حاجة هتترفع لوحدها.</div>
+      <div class="set-sub">☁️ النسخ السحابي التلقائي (GitHub)</div>
+      <div id="cloudBox"></div>
+      <div class="set-sub">📁 نسخة يدوية (ملف)</div>
       <div class="h-backup-b">
       <button class="btn" id="btnExport">⬇️ تصدير البيانات</button>
       <button class="btn" id="btnImport">⬆️ استيراد نسخة</button>
@@ -4723,7 +4746,7 @@ function renderOpts(){
   });
 }
 function renderSettings(){
-  renderThemes();renderOpts();renderLibrary();renderFeats();renderGym();renderCustomFoods();renderRtSet();
+  renderCloud();renderThemes();renderOpts();renderLibrary();renderFeats();renderGym();renderCustomFoods();renderRtSet();
   Array.prototype.forEach.call(document.querySelectorAll("#settingsCard input[data-set]"),function(inp){inp.checked=!!state.settings[inp.dataset.set];});
   var wn=document.getElementById("wakeNote");
   if(!("wakeLock" in navigator))wn.textContent="المتصفح ده مبيدعمهاش — محتاج Chrome حديث أو Safari 16.4+ والموقع على https";
@@ -4769,8 +4792,9 @@ document.getElementById("settingsCard").addEventListener("click",function(e){
     save();applyPrefs();renderOpts();return;}
   if(e.target.closest("button[data-wipe]")){
     if(!confirm("هتمسح كل حاجة: السجل والبرامج والمقاسات والوزن والإعدادات. متأكد؟"))return;
-    if(!confirm("آخر تأكيد — مفيش رجوع بعد كده إلا لو عندك نسخة احتياطية. أمسح؟"))return;
-    try{localStorage.removeItem(KEY);}catch(err){}
+    if(!confirm("آخر تأكيد — مفيش رجوع بعد كده إلا لو عندك نسخة احتياطية. أمسح؟\n(لو النسخ السحابي شغال: نسختك على GitHub هتفضل زي ما هي، والربط هيتفك من الجهاز ده)"))return;
+    /* بنفك ربط السحابة كمان — وإلا التطبيق هيرجّع البيانات من السحابة لوحده أول ما يفتح ويلغي المسح */
+    try{localStorage.removeItem(KEY);localStorage.removeItem("dc_workout_cloud");localStorage.removeItem("dc_workout_lastmod");}catch(err){}
     location.reload();return;
   }
   var tb=e.target.closest("button[data-theme]");
@@ -7660,6 +7684,176 @@ document.addEventListener("click",function(e){
     send(fr,"seekTo",[+sk.value,true]);showUI(fr);
   });
 })();
+
+/* ====================== ☁️ النسخ السحابي التلقائي (GitHub Gist) ======================
+   نفس فكرة تطبيق growth:
+   • الكود (GitHub Token بصلاحية gist بس) بيتحفظ على الموبايل ده بس — مش جوه الصفحة ولا جوه النسخة.
+   • أي تغيير في بياناتك بيترفع لوحده بعد ٥ ثواني على Gist خاص (Secret) في حسابك.
+   • الحارس: لو الجهاز فاضي عمره ما يرفع فوق نسختك ويمسحها.
+   • على جهاز جديد أو بعد ما التطبيق يتمسح: الصق نفس الكود → بيلاقي نسختك ويرجّع كل حاجة. */
+var CLOUD_KEY="dc_workout_cloud",CLOUD_FILE="workout7_cloud_backup.json",LASTMOD_KEY="dc_workout_lastmod";
+var cloudTimer=null,cloudBusy=false,cloudApplying=false;
+function cloudCfg(){try{return JSON.parse(localStorage.getItem(CLOUD_KEY))||{};}catch(e){return {};}}
+function cloudSet(p){var c=cloudCfg(),k;for(k in p)c[k]=p[k];try{localStorage.setItem(CLOUD_KEY,JSON.stringify(c));}catch(e){}renderCloud();}
+function ghH(t){return {"Authorization":"token "+t,"Accept":"application/vnd.github+json","Content-Type":"application/json"};}
+function cloudHash(str){var h=5381,i;for(i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return String(h>>>0)+":"+str.length;}
+function stateHasData(x){
+  x=x||state;
+  return Object.keys(x.history||{}).some(function(k){return (x.history[k]||[]).length;})||(x.sessLog||[]).length>0||
+    (x.weights||[]).length>0||(x.meas||[]).length>0||(x.customFoods||[]).length>0||
+    Object.keys(x.macros||{}).some(function(k){var m=x.macros[k];return m&&m.meals&&m.meals.length>0;})|| /* سجل الأكل الفاضي اللي بيتعمل لوحده مش بيتحسب */
+    (x.food||[]).some(function(f){return num(f.kcal)>0;})||
+    Object.keys(x.log||{}).some(function(k){var l=x.log[k];return l&&l.sets&&l.sets.some(function(z){return num(z.w)>0;});});
+}
+function cloudPayload(){
+  var copy=JSON.parse(JSON.stringify(state));delete copy.view; /* الصفحة المفتوحة مش من البيانات */
+  return {app:"ahmed-saber-workout",v:2,backedUpAt:new Date().toISOString(),device:navigator.userAgent.slice(0,80),state:copy};
+}
+function nowHM(){var d=new Date();return d.toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}
+async function ghFindGist(t){
+  var r=await fetch("https://api.github.com/gists?per_page=100",{headers:ghH(t)});
+  if(r.status===401)throw new Error("auth");
+  if(!r.ok)throw new Error("http "+r.status);
+  var list=await r.json(),f=list.filter(function(g){return g.files&&g.files[CLOUD_FILE];})[0];
+  return f?f.id:"";
+}
+async function cloudFetchRemote(t){
+  var c=cloudCfg(),id=c.gist||await ghFindGist(t);if(!id)return null;
+  var r=await fetch("https://api.github.com/gists/"+id,{headers:ghH(t)});
+  if(r.status===404){cloudSet({gist:""});id=await ghFindGist(t);if(!id)return null;r=await fetch("https://api.github.com/gists/"+id,{headers:ghH(t)});}
+  if(r.status===401)throw new Error("auth");
+  if(!r.ok)throw new Error("http "+r.status);
+  var g=await r.json(),fo=g.files&&g.files[CLOUD_FILE];if(!fo)return null;
+  var txt=fo.content;
+  if(fo.truncated&&fo.raw_url){var rr=await fetch(fo.raw_url);txt=await rr.text();} /* النسخة الكبيرة بتتجاب كاملة */
+  if(c.gist!==id)cloudSet({gist:id});
+  try{return JSON.parse(txt);}catch(e){return null;}
+}
+async function cloudUpload(mode){
+  var c=cloudCfg();if(!c.token)return;
+  if(!navigator.onLine){cloudSet({pending:true});if(mode==="manual")toast("📴 مفيش نت — هيترفع لوحده أول ما النت يرجع");return;}
+  if(!stateHasData()){ /* 🛡️ الحارس: جهاز فاضي = ممنوع يرفع فوق نسختك */
+    if(mode==="manual")toast("🛡️ الجهاز ده لسه فاضي — مش هرفع عشان ما أمسحش نسختك. استرجعها الأول");return;}
+  var pl=cloudPayload(),sig=cloudHash(JSON.stringify(pl.state));
+  if(mode!=="manual"&&sig===c.lastSig&&!c.pending)return; /* مفيش جديد */
+  if(cloudBusy){cloudSet({pending:true});return;}
+  cloudBusy=true;cloudSet({status:"sync"});
+  try{
+    var id=c.gist||await ghFindGist(c.token);
+    var body=JSON.stringify({description:"Ahmed Saber Workout — نسخة احتياطية تلقائية",public:false,files:(function(){var f={};f[CLOUD_FILE]={content:JSON.stringify(pl)};return f;})()});
+    var r=null;
+    if(id){r=await fetch("https://api.github.com/gists/"+id,{method:"PATCH",headers:ghH(c.token),body:body});if(r.status===404)id="";}
+    if(!id)r=await fetch("https://api.github.com/gists",{method:"POST",headers:ghH(c.token),body:body});
+    if(r.status===401)throw new Error("auth");
+    if(!r.ok)throw new Error("http "+r.status);
+    var d=await r.json();
+    cloudSet({gist:d.id||id,status:"ok",last:nowHM(),lastIso:pl.backedUpAt,lastSig:sig,pending:false,err:""});
+    if(mode==="manual")toast("☁️✅ اتعملت نسخة على GitHub");
+  }catch(e){
+    cloudSet({status:"err",pending:true,err:e.message==="auth"?"الكود غلط أو اتلغى — اعمل كود جديد":"مقدرتش أوصل لـ GitHub — هحاول تاني"});
+    if(mode==="manual")toast(e.message==="auth"?"⚠️ الكود غلط أو اتلغى":"⚠️ مقدرتش أرفع — هحاول تاني لوحده");
+  }finally{cloudBusy=false;}
+}
+function cloudSchedule(){if(!cloudCfg().token||cloudApplying)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(function(){cloudTimer=null;cloudUpload("auto");},5000);}
+function cloudApply(payload){
+  var s0=payload&&payload.state;
+  if(!s0||typeof s0!=="object"||typeof s0.log!=="object")return false;
+  cloudApplying=true;
+  try{
+    migrateLib(s0);buildProgram(activeData(s0));state=normalize(s0);registerNames();
+    applyTheme(state.settings.theme);applyPrefs();save();
+    try{localStorage.setItem(LASTMOD_KEY,payload.backedUpAt||new Date().toISOString());}catch(e){}
+    cloudSet({lastSig:cloudHash(JSON.stringify(cloudPayload().state)),lastIso:payload.backedUpAt||"",pending:false});
+  }finally{cloudApplying=false;}
+  render();return true;
+}
+function backupWhen(p){try{return new Date(p.backedUpAt).toLocaleString("ar-EG",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}catch(e){return "";}}
+async function cloudRestore(){
+  var c=cloudCfg();if(!c.token){toast("اربط الكود الأول");return;}
+  try{
+    toast("☁️ بجيب نسختك من GitHub...");
+    var p=await cloudFetchRemote(c.token);
+    if(!p){toast("ℹ️ مفيش نسخة سحابية لسه على الحساب ده");return;}
+    if(stateHasData()&&!confirm("📥 نسخة السحابة بتاريخ "+backupWhen(p)+"\nهتستبدل كل البيانات اللي على الجهاز ده. تكمل؟"))return;
+    if(cloudApply(p))toast("✅ رجعت بياناتك من السحابة");else toast("⚠️ النسخة اللي في السحابة مش سليمة");
+  }catch(e){toast(e.message==="auth"?"⚠️ الكود غلط أو اتلغى":"⚠️ مقدرتش أوصل لـ GitHub");}
+}
+/* أول ما التطبيق يفتح: لو الجهاز فاضي يرجّع نسختك لوحده، ولو فيه نسخة أحدث من جهاز تاني يسألك */
+async function cloudOnStart(){
+  var c=cloudCfg();if(!c.token||!navigator.onLine)return;
+  try{
+    var p=await cloudFetchRemote(c.token);
+    if(p&&p.state){
+      var remoteT=Date.parse(p.backedUpAt)||0,localT=Date.parse(localStorage.getItem(LASTMOD_KEY)||"")||0;
+      if(!stateHasData()&&stateHasData(p.state)){if(cloudApply(p))toast("☁️ رجعت بياناتك من السحابة لوحدها ✅");return;}
+      if(stateHasData(p.state)&&remoteT>localT+60000&&p.backedUpAt!==c.lastIso){
+        if(confirm("☁️ فيه نسخة أحدث على GitHub ("+backupWhen(p)+") — غالباً من جهاز تاني.\nتسترجعها بدل اللي على الجهاز ده؟")){cloudApply(p);toast("✅ اتسترجعت النسخة الأحدث");return;}
+      }
+    }
+    cloudSet({status:c.status==="err"?"ok":c.status});
+    if(cloudCfg().pending||!cloudCfg().lastSig)cloudUpload("auto");
+  }catch(e){cloudSet({status:"err",err:e.message==="auth"?"الكود غلط أو اتلغى — اعمل كود جديد":"مقدرتش أوصل لـ GitHub"});}
+}
+async function cloudConnect(tok){
+  tok=(tok||"").trim();
+  if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(tok)){toast("⚠️ الكود لازم يبدأ بـ ghp_ — انسخه كامل من GitHub");return;}
+  toast("🔌 بتأكد من الكود...");
+  try{
+    var id=await ghFindGist(tok);
+    cloudSet({token:tok,gist:id,status:"ok",err:"",pending:false,lastSig:""});
+    if(id){
+      var p=await cloudFetchRemote(tok);
+      if(p&&p.state&&stateHasData(p.state)){
+        if(!stateHasData()){cloudApply(p);toast("✅ اتربط — ورجعت بياناتك من السحابة");return;}
+        if(confirm("☁️ لقيت نسخة على GitHub بتاريخ "+backupWhen(p)+".\n\nموافق = استرجعها (هتستبدل بيانات الجهاز)\nإلغاء = خلي بيانات الجهاز وارفعها فوقها")){cloudApply(p);toast("✅ اتسترجعت نسختك");return;}
+      }
+    }
+    await cloudUpload("manual");
+  }catch(e){toast(e.message==="auth"?"⚠️ الكود غلط أو مالوش صلاحية gist":"⚠️ مقدرتش أوصل لـ GitHub — اتأكد من النت");}
+}
+function renderCloud(){
+  var box=document.getElementById("cloudBox"),chip=document.getElementById("cloudChip");if(!box)return;
+  var c=cloudCfg(),on=!!c.token;
+  if(chip)chip.textContent=on?(c.status==="err"?"⚠️ السحابة محتاجة تظبيط":"☁️ نسخ تلقائي شغال"):"";
+  if(!on){
+    box.innerHTML='<div class="cl-card off"><div class="cl-row"><span class="cl-dot"></span><b>مش متصل</b></div>'+
+      '<div class="cl-steps"><b>مرة واحدة بس:</b><ol>'+
+      '<li>دوس الزرار ده، وسجّل دخول GitHub لو طلب.</li>'+
+      '<li>من <b>Expiration</b> اختار <b>No expiration</b>، وانزل دوس <b>Generate token</b>.</li>'+
+      '<li>انسخ الكود اللي بيبدأ بـ <span class="en">ghp_</span> والصقه هنا تحت.</li></ol></div>'+
+      '<a class="btn cl-gh" href="https://github.com/settings/tokens/new?description=Workout%20Backup&scopes=gist" target="_blank" rel="noopener">🔑 اعمل الكود من GitHub</a>'+
+      '<input type="password" class="cl-in" id="cloudTok" placeholder="ghp_xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false" dir="ltr">'+
+      '<button class="btn cl-main" data-cloud="connect">🔌 اربط وابدأ النسخ التلقائي</button>'+
+      '<div class="set-note">🔒 الكود بيتحفظ على الموبايل ده بس، وصلاحيته الـ <span class="en">Gist</span> بس — مايقدرش يلمس أي حاجة تانية في حسابك. والنسخة بتتحفظ <b>Secret</b> محدش يشوفها غيرك.</div></div>';
+    return;
+  }
+  var stTxt=c.status==="sync"?"بيرفع دلوقتي...":c.status==="err"?(c.err||"فيه مشكلة"):c.last?"آخر نسخة: "+c.last:"متصل";
+  var masked=c.token.slice(0,4)+"••••••••"+c.token.slice(-4);
+  box.innerHTML='<div class="cl-card '+(c.status==="err"?"err":c.status==="sync"?"sync":"ok")+'">'+
+    '<div class="cl-row"><span class="cl-dot"></span><b>☁️ النسخ التلقائي شغال</b><small>'+esc(stTxt)+(c.pending&&c.status!=="sync"?' • فيه تغييرات مستنية':'')+'</small></div>'+
+    '<div class="cl-acts"><button class="btn" data-cloud="now">🔄 انسخ دلوقتي</button><button class="btn" data-cloud="restore">📥 استرجع من السحابة</button></div>'+
+    '<div class="cl-code"><div><b>🔑 كود الاسترجاع</b><small>احفظه في الملاحظات. لو التطبيق اتمسح أو غيّرت الموبايل، الصقه هنا وبياناتك ترجع كلها.</small></div>'+
+      '<div class="cl-code-row"><span class="en">'+esc(masked)+'</span><button class="btn" data-cloud="copy">📋 انسخ الكود</button></div></div>'+
+    '<button class="cl-unlink" data-cloud="unlink">🔌 فك الربط من الجهاز ده</button>'+
+  '</div>';
+}
+document.getElementById("settingsCard").addEventListener("click",function(e){
+  var b=e.target.closest("[data-cloud]");if(!b)return;var a=b.dataset.cloud;
+  if(a==="connect")cloudConnect((document.getElementById("cloudTok")||{}).value);
+  else if(a==="now")cloudUpload("manual");
+  else if(a==="restore")cloudRestore();
+  else if(a==="copy"){var t=cloudCfg().token||"";
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("📋 اتنسخ الكود — احفظه في مكان أمين");})
+      .catch(function(){prompt("انسخ الكود ده واحفظه:",t);});}
+  else if(a==="unlink"){if(!confirm("فك الربط؟ النسخة اللي على GitHub هتفضل موجودة، والنسخ التلقائي هيقف على الجهاز ده."))return;
+    localStorage.removeItem(CLOUD_KEY);renderCloud();toast("اتفك الربط");}
+});
+/* كل حفظ للبيانات = نسخة سحابية بعد ٥ ثواني (لو فيه جديد) */
+(function(){var baseSave=save;save=function(){var r=baseSave.apply(this,arguments);
+  if(!cloudApplying){try{localStorage.setItem(LASTMOD_KEY,new Date().toISOString());}catch(e){}cloudSchedule();}return r;};})();
+window.addEventListener("online",function(){if(cloudCfg().pending)cloudUpload("auto");});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&cloudTimer){clearTimeout(cloudTimer);cloudTimer=null;cloudUpload("auto");}});
+setTimeout(cloudOnStart,1500);
 
 /* ====================== INIT ====================== */
 applyTheme(state.settings.theme);
