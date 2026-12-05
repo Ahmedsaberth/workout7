@@ -2121,6 +2121,7 @@ body.nav-mini .bnav .tabs-inner{padding:5px 6px}
 body.nav-mini .nav-b{min-height:44px;gap:0}
 body.nav-mini .nav-n{max-height:0;opacity:0;transform:translateY(4px)}
 body.nav-mini .nav-ic{width:40px;height:34px}
+.vmute{flex:1;font-size:11px;font-weight:800;color:var(--muted);align-self:center}
 </style>
 </head>
 <body>
@@ -3722,7 +3723,7 @@ function smartJointPrepHTML(dayIdx){
         '<button type="button" class="jp-vid-btn" data-jpvid="'+dr.id+'">'+(vOpen?"✕ إغلاق":"▶ فيديو")+'</button>'+
         '<button type="button" class="jp-chk'+(ok?" done":"")+'" data-jpchk="'+R.dayIdx+':'+dr.id+'">'+(ok?"✔":"○")+'</button>'+
       '</div>'+
-      (vOpen?'<div class="jp-vframe" dir="ltr"><iframe dir="ltr" frameborder="0" scrolling="no" src="https://www.youtube-nocookie.com/embed/'+dr.v+'?playsinline=1&rel=0&modestbranding=1&autoplay=1" title="'+esc(dr.en)+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe></div>':'')+
+      (vOpen?'<div class="jp-vframe" dir="ltr"><iframe dir="ltr" frameborder="0" scrolling="no" src="'+ytSrc(dr.v)+'" title="'+esc(dr.en)+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>':'')+
     '</div>';
   }).join("");
   return '<details class="hm-card tone-recov jprep-card'+(allDone?" all-done":"")+(R.hasPain?" pain-mode":"")+'" id="jprepCard"'+(isOpen?" open":"")+'>'+
@@ -5248,11 +5249,16 @@ function prChance(d){
 
 /* ====================== 🎬 الفيديو جوه التطبيق ====================== */
 var vidOpen={};
+/* الآيفون/الآيباد مش بيسمح لفيديو جوه iframe يشتغل لوحده بالصوت — فكان بيطلب ضغطة تانية.
+   الحل: على iOS الفيديو بيبدأ صامت من أول ضغطة (وتفتح الصوت من زرار 🔊 في الفيديو)،
+   وعلى أندرويد والكمبيوتر بيبدأ بالصوت على طول. */
+var IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function ytSrc(id){return "https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&playsinline=1&rel=0&modestbranding=1"+(IS_IOS?"&mute=1":"");}
 function vidPlayer(i,ex){
   return '<div class="vplay" id="vplay-'+i+'">'+
-    '<div class="vframe" dir="ltr"><iframe dir="ltr" frameborder="0" scrolling="no" src="https://www.youtube-nocookie.com/embed/'+ex.v+'?playsinline=1&rel=0&modestbranding=1&autoplay=1" title="'+esc(ex.n)+'" '+
-    'allow="autoplay; encrypted-media; fullscreen" allowfullscreen loading="lazy"></iframe></div>'+
-    '<div class="vctl">'+
+    '<div class="vframe" dir="ltr"><iframe dir="ltr" frameborder="0" scrolling="no" src="'+ytSrc(ex.v)+'" title="'+esc(ex.n)+'" '+
+    'allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>'+
+    '<div class="vctl">'+(IS_IOS?'<span class="vmute">🔇 شغال من غير صوت — دوس 🔊 في الفيديو</span>':'')+
     '<a href="https://youtu.be/'+ex.v+'" target="_blank" rel="noopener">↗️ يوتيوب</a><button type="button" data-vclose="'+i+'">✕</button></div></div>';
 }
 
