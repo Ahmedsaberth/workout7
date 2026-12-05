@@ -57,34 +57,6 @@ html[data-theme="blue"]{
   --bg-rgb:14,17,23;--bg2-rgb:11,16,32;
 }
 /* ====== الثيمات ====== */
-html[data-theme="spider"]{
-  --bg:#0A0E1F;--bg2:#070A17;--card:#141A33;--card2:#19203D;--line:#2A335C;
-  --cyan:#E8303A;--acc2:#FF7A80;--yellow:#4DA3FF;--white:#F3F5FF;--muted:#9AA3C7;--green:#3DDC97;--red:#FF9F43;
-  --text2:#CED4EE;--dim:#5A6390;--tip:#BFD9FF;--amb:#FFB86B;--star:#9DB8FF;--glow2:rgba(25,60,170,.5);
-  --acc-rgb:232,48,58;--hl-rgb:77,163,255;--ok-rgb:61,220,151;--bad-rgb:255,159,67;--mut-rgb:154,163,199;--amb-rgb:255,140,50;
-  --bg-rgb:10,14,31;--bg2-rgb:7,10,23;
-}
-html[data-theme="hulk"]{
-  --bg:#120C1A;--bg2:#0D0814;--card:#1D1428;--card2:#241A31;--line:#3A2B4D;
-  --cyan:#6BE36B;--acc2:#B5F7A0;--yellow:#C77DFF;--white:#F2EEF8;--muted:#A596B8;--green:#A8E85C;--red:#FF5D73;
-  --text2:#D8CDE6;--dim:#6A5A80;--tip:#E6CCFF;--amb:#FFB86B;--star:#CDB4FF;--glow2:rgba(90,40,140,.45);
-  --acc-rgb:107,227,107;--hl-rgb:199,125,255;--ok-rgb:168,232,92;--bad-rgb:255,93,115;--mut-rgb:165,150,184;--amb-rgb:255,140,50;
-  --bg-rgb:18,12,26;--bg2-rgb:13,8,20;
-}
-html[data-theme="gold"]{
-  --bg:#0E0C09;--bg2:#0A0907;--card:#1A1712;--card2:#211D16;--line:#3B3324;
-  --cyan:#E5B53B;--acc2:#FFE08A;--yellow:#E0464E;--white:#F6F0E1;--muted:#B2A586;--green:#7BD88F;--red:#F06A6A;
-  --text2:#E2D6B8;--dim:#6D6248;--tip:#FFD9C2;--amb:#FFA45C;--star:#FFE7A3;--glow2:rgba(110,70,10,.45);
-  --acc-rgb:229,181,59;--hl-rgb:224,70,78;--ok-rgb:123,216,143;--bad-rgb:240,106,106;--mut-rgb:178,165,134;--amb-rgb:255,150,70;
-  --bg-rgb:14,12,9;--bg2-rgb:10,9,7;
-}
-html[data-theme="chalk"]{
-  --bg:#EEF1F5;--bg2:#E3E8EF;--card:#FFFFFF;--card2:#F5F7FA;--line:#D3DAE4;
-  --cyan:#1F5EDB;--acc2:#5B8DEF;--yellow:#C2410C;--white:#121A2A;--muted:#5A677D;--green:#15803D;--red:#DC2626;
-  --text2:#334155;--dim:#94A3B8;--tip:#7C2D12;--amb:#C2410C;--star:#1F5EDB;--glow2:rgba(31,94,219,.06);
-  --acc-rgb:31,94,219;--hl-rgb:194,65,12;--ok-rgb:21,128,61;--bad-rgb:220,38,38;--mut-rgb:90,103,125;--amb-rgb:234,88,12;
-  --bg-rgb:238,241,245;--bg2-rgb:227,232,239;
-}
 html[data-theme="oled"]{
   --bg:#000000;--bg2:#050505;--card:#0A0A0A;--card2:#121214;--line:#1F1F22;
   --cyan:#EDEDED;--acc2:#FFFFFF;--yellow:#FFD60A;--white:#F5F5F7;--muted:#8E8E93;--green:#32D74B;--red:#FF453A;
@@ -96,12 +68,6 @@ html[data-theme="oled"] body{background:#000;background-image:none}
 html[data-theme="oled"] .stars{display:none}
 html[data-theme="oled"] .cyan-dim,html[data-theme="oled"]{--cyan-dim:rgba(237,237,237,.08)}
 html[data-theme="oled"] h1.title,html[data-theme="oled"] .en-day{text-shadow:none}
-html[data-theme="chalk"] .stars{display:none}
-html[data-theme="chalk"] .ex-card,html[data-theme="chalk"] .plan-sec,html[data-theme="chalk"] .lg-card{box-shadow:0 1px 2px rgba(18,26,42,.06)}
-html[data-theme="chalk"] .ex-video{background:#0E1117}
-html[data-theme="spider"] body:after{content:"";position:fixed;top:-40px;inset-inline-start:-40px;width:300px;height:300px;pointer-events:none;z-index:0;opacity:.13;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23F3F5FF' stroke-width='1'%3E%3Cpath d='M0 0L200 200M0 0L200 70M0 0L70 200M0 0L200 0M0 0L0 200M0 0L200 130M0 0L130 200'/%3E%3Cpath d='M40 0Q36 18 40 40Q18 36 0 40'/%3E%3Cpath d='M80 0Q72 35 80 80Q35 72 0 80'/%3E%3Cpath d='M125 0Q112 55 125 125Q55 112 0 125'/%3E%3Cpath d='M170 0Q152 75 170 170Q75 152 0 170'/%3E%3C/svg%3E") no-repeat;background-size:contain}
-html[data-theme="spider"] h1.title{letter-spacing:.5px}
 /* اختيار الثيم */
 .th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .th-btn{display:grid;gap:6px;padding:8px;border-radius:12px;cursor:pointer;text-align:center;font-family:'Cairo',sans-serif;
@@ -1245,11 +1211,6 @@ body.dense .tgt{padding:8px 10px;margin-bottom:8px}
   --gl-blur:blur(18px) saturate(160%);
   --gl-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 var(--gl-hi);
 }
-html[data-theme="chalk"]{
-  --gl-bg:rgba(255,255,255,.62);--gl-bg2:rgba(255,255,255,.4);
-  --gl-edge:rgba(18,26,42,.10);--gl-hi:rgba(255,255,255,.9);
-  --gl-shadow:0 10px 28px rgba(18,26,42,.10),inset 0 1px 0 var(--gl-hi);
-}
 html[data-theme="oled"]{--gl-bg:rgba(14,14,16,.6)}
 
 /* بقع اللون اللي ورا الزجاج (ثابتة ومش بتتحرك مع السكرول) */
@@ -1258,7 +1219,6 @@ html[data-theme="oled"]{--gl-bg:rgba(14,14,16,.6)}
 .glass-orbs i:nth-child(1){width:60vmax;height:60vmax;top:-22vmax;right:-18vmax;background:radial-gradient(circle,color-mix(in srgb,var(--t-train) 55%,transparent),transparent 70%)}
 .glass-orbs i:nth-child(2){width:55vmax;height:55vmax;bottom:-20vmax;left:-20vmax;background:radial-gradient(circle,color-mix(in srgb,var(--t-body) 50%,transparent),transparent 70%)}
 .glass-orbs i:nth-child(3){width:40vmax;height:40vmax;top:38%;left:30%;background:radial-gradient(circle,color-mix(in srgb,var(--t-food) 30%,transparent),transparent 70%);opacity:.35}
-html[data-theme="chalk"] .glass-orbs i{opacity:.35}
 @keyframes orbDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3vmax,2vmax,0) scale(1.08)}}
 .glass-orbs i{animation:orbDrift 22s ease-in-out infinite}
 .glass-orbs i:nth-child(2){animation-duration:28s;animation-direction:reverse}
@@ -1310,7 +1270,6 @@ body:before{background:color-mix(in srgb,var(--gl-bg) 80%,transparent)!important
 /* الموبايلات الضعيفة/البطارية: لو المتصفح مش بيدعم الغباش نرجع للون صلب */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root{--gl-bg:rgba(22,28,40,.94)}
-  html[data-theme="chalk"]{--gl-bg:rgba(255,255,255,.96)}
 }
 
 
@@ -1442,10 +1401,6 @@ html[data-theme="blue"] body{
     radial-gradient(ellipse 90% 50% at 50% -5%, rgba(47,217,245,.10), transparent 60%),
     radial-gradient(ellipse 60% 40% at 85% 100%, var(--glow2), transparent 70%);
 }
-html[data-theme="spider"]{--surface:#141A33;--surface2:#19203D;--pink:#E8303A}
-html[data-theme="hulk"]{--surface:#1D1428;--surface2:#241A31;--pink:#C77DFF}
-html[data-theme="gold"]{--surface:#1A1712;--surface2:#211D16;--pink:#E0464E}
-html[data-theme="chalk"]{--surface:#FFFFFF;--surface2:#F5F7FA;--pink:#DC2626;--line:rgba(18,26,42,0.10)}
 html[data-theme="oled"]{--surface:#0A0A0A;--surface2:#121214;--pink:#FF375F;--line:rgba(255,255,255,0.10)}
 
 /* 2. Concentric Activity Rings Header (.kinetic-header) */
@@ -1455,12 +1410,10 @@ html[data-theme="oled"]{--surface:#0A0A0A;--surface2:#121214;--pink:#FF375F;--li
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin-bottom:14px;margin-top:12px;
 }
-html[data-theme="chalk"] .kinetic-header{background:rgba(255,255,255,0.85)}
 .kh-tag{font-family:'Chakra Petch',sans-serif;font-size:12px;color:var(--cyan);font-weight:700;letter-spacing:1px;direction:ltr;display:inline-block}
 .kh-title{font-size:20px;font-weight:900;margin:2px 0 8px;color:var(--white)}
 .rings-svg{width:84px;height:84px;transform:rotate(-90deg);flex:0 0 auto}
 .ring-bg{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:7}
-html[data-theme="chalk"] .ring-bg{stroke:rgba(0,0,0,0.08)}
 .ring-fg{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 0.9s var(--bounce)}
 .ring-legend{display:grid;gap:4px;font-size:12.5px;font-weight:800}
 .ring-legend div{display:flex;align-items:center;gap:7px}
@@ -1512,7 +1465,6 @@ html[data-theme="chalk"] .ring-bg{stroke:rgba(0,0,0,0.08)}
   background:rgba(24,30,42,0.55);
   border-top:1px solid var(--line);
 }
-html[data-theme="chalk"] .sets-wrap{background:rgba(245,247,250,0.8)}
 .set-row.k-set{
   display:grid;grid-template-columns:30px 1fr 1fr 48px;gap:10px;align-items:center;
   background:var(--bg);padding:8px 10px;border-radius:16px;margin-bottom:8px;border:1px solid var(--line);
@@ -2082,7 +2034,6 @@ body{padding-bottom:calc(var(--navh) + 110px)!important}
   background:color-mix(in srgb,var(--gl-bg) 88%,transparent)!important;
   border:1px solid var(--gl-edge)!important;
   box-shadow:0 14px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 var(--gl-hi)!important}
-html[data-theme="chalk"] .tabs.bnav{box-shadow:0 14px 36px rgba(18,26,42,.16),inset 0 1px 0 var(--gl-hi)!important}
 .bnav .tabs-inner{padding:7px 6px;gap:2px}
 .nav-b{min-height:60px;gap:3px;border-radius:20px;background:none!important;box-shadow:none!important}
 .nav-ic{display:grid;place-items:center;width:44px;height:36px;border-radius:14px;filter:none!important;opacity:1!important;
@@ -2838,10 +2789,6 @@ Object.assign(EX2PAT,{"Incline Barbell Press":"press","Incline Machine Press":"p
 var THEMES=[
  {k:"night",n:"الليلي",bg:"#0B0E14",a:"#2FD9F5",h:"#32D74B"},
  {k:"blue",n:"الأزرق",bg:"#0E1117",a:"#2FD9F5",h:"#FFE23D"},
- {k:"spider",n:"سبايدر مان",bg:"#0A0E1F",a:"#E8303A",h:"#4DA3FF"},
- {k:"hulk",n:"هالك",bg:"#120C1A",a:"#6BE36B",h:"#C77DFF"},
- {k:"gold",n:"البطل الذهبي",bg:"#0E0C09",a:"#E5B53B",h:"#E0464E"},
- {k:"chalk",n:"نهاري",bg:"#EEF1F5",a:"#1F5EDB",h:"#C2410C"},
  {k:"oled",n:"OLED أسود",bg:"#000000",a:"#EDEDED",h:"#FFD60A"}
 ];
 var OPTS={
@@ -3203,15 +3150,17 @@ function normalize(s){
   s.notes=s.notes&&typeof s.notes==="object"?s.notes:{}; /* ملاحظة ثابتة لكل تمرين (مش بتتمسح مع الجلسة الجديدة) */
   var st0=s.settings&&typeof s.settings==="object"?s.settings:{};
   s.settings={autoTimer:st0.autoTimer!==false,vibrate:st0.vibrate!==false,wake:st0.wake!==false,
-    theme:THEMES.some(function(t){return t.k===st0.theme;})?st0.theme:"night",
+    theme:THEMES.some(function(t){return t.k===st0.theme;})?st0.theme:"oled", /* الافتراضي: OLED أسود */
     tips:st0.tips!==false,target:st0.target!==false,collapseDone:st0.collapseDone!==false,autoNext:st0.autoNext!==false,
     autoDone:st0.autoDone===true,autoToday:st0.autoToday===true,vibSS:st0.vibSS!==false,feat:{}};
   var r0=st0.rt||{};s.settings.rt={};Object.keys(RT_DEF).forEach(function(k){s.settings.rt[k]=r0[k]!==undefined?r0[k]:RT_DEF[k];});
   if(s.settings.rt.style==="island")s.settings.rt.style="bubble";
   if(r0.pos&&typeof r0.pos==="object")s.settings.rt.pos=r0.pos;
-  s.settings.deload=st0.deload==="off"?"off":"auto";
+  s.settings.deload=st0.deload==="off"?"off":"auto"; /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
+  if(st0.themeV!==2)s.settings.theme="oled"; /* مرة واحدة بس: OLED بقى الافتراضي بعد حذف ٤ ثيمات — وبعد كده اختيارك بيتحفظ */
+  s.settings.themeV=2;
   s.settings.navIcons=st0.navIcons==="emoji"?"emoji":"line"; /* شكل أيقونات الشريط العايم */
-  s.settings.navMode=st0.navMode==="mini"?"mini":"auto";   /* تلقائي (ينكمش مع النزول) أو منكمش دايماً */ /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
+  s.settings.navMode=st0.navMode==="mini"?"mini":"auto";   /* تلقائي (ينكمش مع النزول) أو منكمش دايماً */
 
   FEATS.forEach(function(f){s.settings.feat[f.k]=!(st0.feat&&st0.feat[f.k]===false);});
   ["scale","density","video","inc","order"].forEach(function(k){
