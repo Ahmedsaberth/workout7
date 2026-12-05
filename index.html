@@ -2104,6 +2104,8 @@ html[data-theme="chalk"] .tabs.bnav{box-shadow:0 14px 36px rgba(18,26,42,.16),in
 .timerbar .tb-label{max-width:none}
 .timerbar .quick{order:3;flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .timerbar .quick button{width:100%;margin:0}
+.nav-ic.emo{font-size:21px;line-height:1}
+.nav-b:not(.active) .nav-ic.emo{filter:grayscale(.55);opacity:.75}
 </style>
 </head>
 <body>
@@ -2272,6 +2274,10 @@ html[data-theme="chalk"] .tabs.bnav{box-shadow:0 14px 36px rgba(18,26,42,.16),in
       <div class="set-list">
         <div class="opt" data-optbox="scale"><span class="opt-t">🔠 حجم الخط والعناصر</span><div class="opt-c"></div></div>
         <div class="opt" data-optbox="density"><span class="opt-t">📐 حجم الكروت والقوائم</span><div class="opt-c"></div></div>
+      </div>
+      <div class="set-sub">شريط التنقل</div>
+      <div class="set-list">
+        <div class="opt" data-optbox="navIcons"><span class="opt-t">🧭 أيقونات شريط التنقل <small>(الشريط العايم اللي تحت)</small></span><div class="opt-c"></div></div>
       </div>
       <div class="set-sub">كروت التمارين</div>
       <div class="set-list">
@@ -2798,7 +2804,8 @@ var OPTS={
   video:[{v:"big",n:"صورة كبيرة"},{v:"small",n:"صورة صغيرة"},{v:"off",n:"زرار بس"}],
   inc:[{v:"auto",n:"تلقائي"},{v:"1",n:"1 kg"},{v:"2",n:"2 kg"},{v:"2.5",n:"2.5 kg"},{v:"5",n:"5 kg"}],
   order:[{v:"seq",n:"بالدور"},{v:"week",n:"حسب أيام الأسبوع"}],
-  deload:[{v:"auto",n:"🛌 تلقائي"},{v:"off",n:"⛔ مقفول"}]
+  deload:[{v:"auto",n:"🛌 تلقائي"},{v:"off",n:"⛔ مقفول"}],
+  navIcons:[{v:"line",n:"✏️ أيقونات خطية"},{v:"emoji",n:"😀 إيموجي"}]
 };
 OPTS.scale.d=1;
 function applyPrefs(){
@@ -3155,7 +3162,8 @@ function normalize(s){
   var r0=st0.rt||{};s.settings.rt={};Object.keys(RT_DEF).forEach(function(k){s.settings.rt[k]=r0[k]!==undefined?r0[k]:RT_DEF[k];});
   if(s.settings.rt.style==="island")s.settings.rt.style="bubble";
   if(r0.pos&&typeof r0.pos==="object")s.settings.rt.pos=r0.pos;
-  s.settings.deload=st0.deload==="off"?"off":"auto"; /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
+  s.settings.deload=st0.deload==="off"?"off":"auto";
+  s.settings.navIcons=st0.navIcons==="emoji"?"emoji":"line"; /* شكل أيقونات الشريط العايم */ /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
 
   FEATS.forEach(function(f){s.settings.feat[f.k]=!(st0.feat&&st0.feat[f.k]===false);});
   ["scale","density","video","inc","order"].forEach(function(k){
@@ -3554,7 +3562,7 @@ var NAV_SVG={
   hist:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'
 };
-var NAV=[{v:"home",n:"الرئيسية"},{v:"day",n:"التمرين"},{v:"food",n:"الأكل"},{v:"hist",n:"السجل"},{v:"settings",n:"الإعدادات"}];
+var NAV=[{v:"home",n:"الرئيسية",e:"🏠"},{v:"day",n:"التمرين",e:"🏋️"},{v:"food",n:"الأكل",e:"🥗"},{v:"hist",n:"السجل",e:"📊"},{v:"settings",n:"الإعدادات",e:"⚙️"}];
 function navOf(v){
   if(v==="home"||v==="day"||v==="food"||v==="settings")return v;
   if(v==="edit"||v==="lib")return "settings";
@@ -3565,7 +3573,7 @@ function buildTabs(){
   var cur=navOf(state.view);
   tabsBox.innerHTML=NAV.filter(function(t){return t.v!=="food"||foodOn();}).map(function(t){
     return '<button type="button" class="nav-b nv-'+t.v+(cur===t.v?" active":"")+'" data-navtab="'+t.v+'"'+(cur===t.v?' aria-current="page"':'')+'>'+
-      '<span class="nav-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+NAV_SVG[t.v]+'</svg></span><span class="nav-n">'+t.n+'</span></button>';
+      (state.settings.navIcons==="emoji"?'<span class="nav-ic emo" aria-hidden="true">'+t.e+'</span>':'<span class="nav-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+NAV_SVG[t.v]+'</svg></span>')+'<span class="nav-n">'+t.n+'</span></button>';
   }).join("");
   var ds=document.getElementById("dayStrip");
   if(ds){
@@ -4757,6 +4765,7 @@ document.getElementById("settingsCard").addEventListener("click",function(e){
   var ob=e.target.closest("button[data-opt]");
   if(ob){state.settings[ob.dataset.opt]=ob.dataset.val;if(ob.dataset.opt==="order")logEvent("🔢 ترتيب التمرين: "+ob.textContent);
     if(ob.dataset.opt==="deload"){logEvent(ob.dataset.val==="off"?"⛔ الـ Deload اتقفل":"🛌 الـ Deload بقى تلقائي");toast(ob.dataset.val==="off"?"⛔ الـ Deload اتقفل — كل الأسابيع كاملة":"🛌 الـ Deload بقى تلقائي آخر كل دورة");}
+    if(ob.dataset.opt==="navIcons")buildTabs();
     save();applyPrefs();renderOpts();return;}
   if(e.target.closest("button[data-wipe]")){
     if(!confirm("هتمسح كل حاجة: السجل والبرامج والمقاسات والوزن والإعدادات. متأكد؟"))return;
