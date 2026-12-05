@@ -2293,6 +2293,7 @@ body.nav-mini .nav-ic{width:40px;height:34px}
       <div class="set-sub">شريط التنقل</div>
       <div class="set-list">
         <div class="opt" data-optbox="navIcons"><span class="opt-t">🧭 أيقونات شريط التنقل <small>(الشريط العايم اللي تحت)</small></span><div class="opt-c"></div></div>
+        <div class="opt" data-optbox="navMode"><span class="opt-t">📏 حجم الشريط <small>(تلقائي: بينكمش وانت نازل ويفرد وانت طالع)</small></span><div class="opt-c"></div></div>
       </div>
       <div class="set-sub">كروت التمارين</div>
       <div class="set-list">
@@ -2820,7 +2821,8 @@ var OPTS={
   inc:[{v:"auto",n:"تلقائي"},{v:"1",n:"1 kg"},{v:"2",n:"2 kg"},{v:"2.5",n:"2.5 kg"},{v:"5",n:"5 kg"}],
   order:[{v:"seq",n:"بالدور"},{v:"week",n:"حسب أيام الأسبوع"}],
   deload:[{v:"auto",n:"🛌 تلقائي"},{v:"off",n:"⛔ مقفول"}],
-  navIcons:[{v:"line",n:"✏️ أيقونات خطية"},{v:"emoji",n:"😀 إيموجي"}]
+  navIcons:[{v:"line",n:"✏️ أيقونات خطية"},{v:"emoji",n:"😀 إيموجي"}],
+  navMode:[{v:"auto",n:"↕️ تلقائي"},{v:"mini",n:"📌 منكمش دايماً"}]
 };
 OPTS.scale.d=1;
 function applyPrefs(){
@@ -3178,7 +3180,8 @@ function normalize(s){
   if(s.settings.rt.style==="island")s.settings.rt.style="bubble";
   if(r0.pos&&typeof r0.pos==="object")s.settings.rt.pos=r0.pos;
   s.settings.deload=st0.deload==="off"?"off":"auto";
-  s.settings.navIcons=st0.navIcons==="emoji"?"emoji":"line"; /* شكل أيقونات الشريط العايم */ /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
+  s.settings.navIcons=st0.navIcons==="emoji"?"emoji":"line"; /* شكل أيقونات الشريط العايم */
+  s.settings.navMode=st0.navMode==="mini"?"mini":"auto";   /* تلقائي (ينكمش مع النزول) أو منكمش دايماً */ /* الـ Deload: تلقائي (الافتراضي) أو مقفول */
 
   FEATS.forEach(function(f){s.settings.feat[f.k]=!(st0.feat&&st0.feat[f.k]===false);});
   ["scale","density","video","inc","order"].forEach(function(k){
@@ -4781,6 +4784,7 @@ document.getElementById("settingsCard").addEventListener("click",function(e){
   if(ob){state.settings[ob.dataset.opt]=ob.dataset.val;if(ob.dataset.opt==="order")logEvent("🔢 ترتيب التمرين: "+ob.textContent);
     if(ob.dataset.opt==="deload"){logEvent(ob.dataset.val==="off"?"⛔ الـ Deload اتقفل":"🛌 الـ Deload بقى تلقائي");toast(ob.dataset.val==="off"?"⛔ الـ Deload اتقفل — كل الأسابيع كاملة":"🛌 الـ Deload بقى تلقائي آخر كل دورة");}
     if(ob.dataset.opt==="navIcons")buildTabs();
+    if(ob.dataset.opt==="navMode"){save();if(window.navApply)window.navApply();toast(ob.dataset.val==="mini"?"📌 الشريط هيفضل منكمش":"↕️ الشريط بقى تلقائي");}
     save();applyPrefs();renderOpts();return;}
   if(e.target.closest("button[data-wipe]")){
     if(!confirm("هتمسح كل حاجة: السجل والبرامج والمقاسات والوزن والإعدادات. متأكد؟"))return;
@@ -7564,8 +7568,10 @@ document.addEventListener("click",function(e){
 /* ====================== الشريط العايم: ينكمش مع النزول ويفرد مع الطلوع ====================== */
 (function(){
   var lastY=window.pageYOffset||0,mini=false;
-  function setMini(on){if(on===mini)return;mini=on;document.body.classList.toggle("nav-mini",on);}
+  function pinned(){return state.settings.navMode==="mini";} /* مثبّت منكمش من الإعدادات */
+  function setMini(on){if(pinned())on=true;if(on===mini)return;mini=on;document.body.classList.toggle("nav-mini",on);}
   function onScroll(){
+    if(pinned()){setMini(true);return;}
     var y=window.pageYOffset||document.documentElement.scrollTop||0,dy=y-lastY,
         nearEnd=window.innerHeight+y>=document.documentElement.scrollHeight-40;
     if(y<60||nearEnd)setMini(false);          /* أول الصفحة وآخرها: مفرود دايماً */
@@ -7575,6 +7581,8 @@ document.addEventListener("click",function(e){
   }
   window.addEventListener("scroll",onScroll,{passive:true}); /* حساب خفيف جداً — مش محتاج requestAnimationFrame */
   window.navExpand=function(){setMini(false);lastY=window.pageYOffset||0;};
+  window.navApply=function(){mini=!pinned()&&mini;setMini(pinned()?true:false);}; /* بعد تغيير الإعداد */
+  if(pinned())setMini(true);
 })();
 
 /* ====================== INIT ====================== */
